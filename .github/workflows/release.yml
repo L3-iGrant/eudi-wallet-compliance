@@ -18,7 +18,7 @@ jobs:
       IMAGE_REPO: ${{ vars.IMAGE_REPO }}
       VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('sha-{0}', github.sha) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
