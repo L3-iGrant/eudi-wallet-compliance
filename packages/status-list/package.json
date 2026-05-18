@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "cbor-x": "^1.6.0",
-    "fflate": "^0.8.2",
+    "fflate": "^0.8.3",
     "jose": "^6.2.3"
   },
   "devDependencies": {
