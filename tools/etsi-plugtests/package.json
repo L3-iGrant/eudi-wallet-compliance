@@ -1,0 +1,24 @@
+{
+  "name": "@iwc/etsi-plugtests",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./src/run.ts",
+  "types": "./src/run.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "plugtests": "tsx src/run.ts",
+    "test": "echo \"(no tests configured)\""
+  },
+  "dependencies": {
+    "@iwc/controls": "workspace:*",
+    "@iwc/engine": "workspace:*",
+    "@iwc/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.7.0",
+    "tsx": "^4.0.0",
+    "typescript": "^6.0.3"
+  }
+}
