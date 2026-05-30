@@ -12,12 +12,12 @@
   },
   "dependencies": {
     "cbor-x": "^1.6.0",
-    "fflate": "^0.8.2",
+    "fflate": "^0.8.3",
     "jose": "^6.2.3"
   },
   "devDependencies": {
-    "@types/node": "^25.7.0",
+    "@types/node": "^25.9.1",
     "typescript": "^6.0.3",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.6"
   }
 }
