@@ -55,6 +55,54 @@ describe('EAA-5.4.1.4-01 (selectively-disclosable JSON properties require _sd)',
     expect(verdict.notes).toMatch(/cover/);
   });
 
+  it('passes when nested _sd lives inside a disclosure value (recursive disclosure, IGRN SJV-EAA-11 shape)', async () => {
+    // IETF SD-JWT VC §5.2.4.1: a disclosure's VALUE may itself be an
+    // object that carries `_sd` digests committing to sub-disclosures.
+    // IGRN's SJV-EAA-11 has exactly this shape: 1 top-level _sd digest
+    // (commits to `place_of_birth`) and 3 more digests inside the
+    // disclosure value for `place_of_birth` (commits to country /
+    // locality / region). Four property disclosures total, four
+    // digests total - they match.
+    const sample = await loadSample('sjv-eaa-3');
+    const subSalt = (s: string) => `${s}sub`.slice(0, 16);
+    const subA = JSON.stringify([subSalt('s1'), 'country', 'DE']);
+    const subB = JSON.stringify([subSalt('s2'), 'locality', 'Berlin']);
+    const subC = JSON.stringify([subSalt('s3'), 'region', 'Berlin']);
+    const enc = (s: string) =>
+      Buffer.from(s, 'utf8').toString('base64')
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    const dSubA = enc(subA);
+    const dSubB = enc(subB);
+    const dSubC = enc(subC);
+    // Parent disclosure: value is an object carrying nested _sd that
+    // commits to dSubA/dSubB/dSubC (real digest content irrelevant for
+    // structural counting).
+    const parentValue = {
+      _sd: ['nestedDigestA', 'nestedDigestB', 'nestedDigestC'],
+    };
+    const parentDisclosure = JSON.stringify([
+      'parentSalt0000',
+      'place_of_birth',
+      parentValue,
+    ]);
+    const dParent = enc(parentDisclosure);
+    const payload: Record<string, unknown> = {
+      iss: 'https://example/issuer',
+      iat: 1778836937,
+      vct: 'urn:eudi:pid:1',
+      _sd_alg: 'sha-256',
+      _sd: ['topLevelDigestForPlaceOfBirth_______________'.slice(0, 43)],
+    };
+    const compact = buildCompact(sample.decoded_header, payload, {
+      disclosures: [dParent, dSubA, dSubB, dSubC],
+    });
+    const verdict = await runCheck(check, { eaaPayload: compact }, DEFAULT_SCOPE);
+    expect(verdict.status).toBe('pass');
+    expect(verdict.notes).toMatch(/cover 4 object-property disclosure/);
+  });
+
   it('returns na when no eaaPayload supplied', async () => {
     const verdict = await runCheck(check, {}, DEFAULT_SCOPE);
     expect(verdict.status).toBe('na');
