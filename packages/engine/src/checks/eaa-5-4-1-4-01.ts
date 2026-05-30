@@ -17,8 +17,8 @@ const EVIDENCE_REF = 'eaa-payload';
  * `_sd` array AT THE SAME LEVEL as the claim it replaces. The `_sd`
  * array can appear at the top of the payload, nested inside any
  * intermediate JSON object, or (recursive disclosure) inside the
- * VALUE of another disclosure — a parent disclosure whose value is an
- * object carrying its own `_sd` array commits to sub-disclosures.
+ * VALUE of another disclosure (a parent disclosure whose value is an
+ * object carrying its own `_sd` array commits to sub-disclosures).
  *
  * Engine rule:
  *   - na   : no object-property disclosures present

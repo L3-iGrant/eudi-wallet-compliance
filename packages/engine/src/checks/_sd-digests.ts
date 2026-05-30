@@ -6,9 +6,9 @@
  * array can appear:
  *   - at the top of the JWS payload, or
  *   - nested inside any sub-object of the payload, or
- *   - inside the VALUE of another disclosure — that's the recursive
+ *   - inside the VALUE of another disclosure (the recursive
  *     disclosure pattern, where the parent disclosure's value is an
- *     object carrying an `_sd` array that commits to sub-disclosures.
+ *     object carrying an `_sd` array that commits to sub-disclosures).
  *
  * collectAllSdDigests walks all three places: the payload tree, plus
  * every disclosure's value tree, and returns the cumulative digest
