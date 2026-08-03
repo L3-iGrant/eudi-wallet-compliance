@@ -11,9 +11,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "cbor-x": "^1.6.0",
+    "cbor-x": "^1.6.5",
     "fflate": "^0.8.3",
-    "jose": "^6.2.3"
+    "jose": "^6.2.5"
   },
   "devDependencies": {
     "@types/node": "^25.9.1",
