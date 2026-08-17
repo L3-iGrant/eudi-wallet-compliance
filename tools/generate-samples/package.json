@@ -17,8 +17,8 @@
     "@iwc/engine": "workspace:*",
     "@iwc/shared": "workspace:*",
     "@peculiar/x509": "^2.0.0",
-    "cbor-x": "^1.6.4",
-    "jose": "^6.2.3",
+    "cbor-x": "^1.6.5",
+    "jose": "^6.2.8",
     "reflect-metadata": "^0.2.2"
   },
   "devDependencies": {
