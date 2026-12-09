@@ -171,6 +171,7 @@ const EvidenceSchema = z.object({
         'Does not look like an SD-JWT VC compact serialisation, an mdoc CBOR, or a CB-AdES signature (hex or base64-encoded).',
     }),
   issuerCert: z.string().optional(),
+  otherCerts: z.string().optional(),
   statusListUrl: z
     .string()
     .optional()
@@ -208,6 +209,9 @@ function UploadInner() {
 
   const scope = parseScope(params);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // CB-AdES only: the signed data objects (detached payload or the files
+  // a sigD references), kept out of the form state because they are binary.
+  const [documents, setDocuments] = useState<{ name: string; content: string }[]>([]);
 
   const {
     register,
@@ -258,6 +262,7 @@ function UploadInner() {
       const data = JSON.parse(saved) as {
         eaaPayload?: string;
         issuerCert?: string;
+        otherCerts?: string;
         statusListUrl?: string;
         typeMetadata?: string;
       };
@@ -265,6 +270,8 @@ function UploadInner() {
         setValue('eaaPayload', data.eaaPayload, { shouldValidate: true });
       if (data.issuerCert)
         setValue('issuerCert', data.issuerCert, { shouldValidate: false });
+      if (data.otherCerts)
+        setValue('otherCerts', data.otherCerts, { shouldValidate: false });
       if (data.statusListUrl)
         setValue('statusListUrl', data.statusListUrl, { shouldValidate: false });
       if (data.typeMetadata)
@@ -360,6 +367,12 @@ function UploadInner() {
     const evidence: Evidence = {
       eaaPayload: data.eaaPayload.trim(),
       ...(data.issuerCert?.trim() ? { issuerCert: data.issuerCert.trim() } : {}),
+      ...(scope.module === 'cb-ades' && data.otherCerts?.trim()
+        ? { cbAdesCertificates: data.otherCerts.trim() }
+        : {}),
+      ...(scope.module === 'cb-ades' && documents.length > 0
+        ? { cbAdesDocuments: documents }
+        : {}),
       ...(data.statusListUrl?.trim()
         ? { statusListUrl: data.statusListUrl.trim() }
         : {}),
@@ -381,6 +394,7 @@ function UploadInner() {
           JSON.stringify({
             eaaPayload: data.eaaPayload,
             issuerCert: data.issuerCert ?? '',
+            otherCerts: data.otherCerts ?? '',
             statusListUrl: data.statusListUrl ?? '',
             typeMetadata: data.typeMetadata ?? '',
           }),
@@ -495,6 +509,71 @@ function UploadInner() {
           />
           <FileLoader name="issuerCert" setValue={setValue} />
         </FieldGroup>
+
+        {isCbAdes && (
+          <FieldGroup
+            label="Other certificates"
+            affordance="Drop a file or paste below"
+            hint="Optional. PEM certificates the signature does not carry, such as the intermediate CA between the signing certificate and the trust anchor. They are not trusted by themselves."
+          >
+            <DragDropTextarea
+              name="otherCerts"
+              rows={4}
+              register={register}
+              setValue={setValue}
+              placeholder="-----BEGIN CERTIFICATE-----..."
+            />
+            <FileLoader name="otherCerts" setValue={setValue} />
+          </FieldGroup>
+        )}
+
+        {isCbAdes && (
+          <FieldGroup
+            label="Signed documents"
+            hint="Optional. For a detached signature, the signed document; for a signature with sigD, the files it references (matched by file name). They go to the validation service with the signature."
+          >
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-600 hover:text-blue-700 dark:text-zinc-400 dark:hover:text-blue-300">
+              <input
+                type="file"
+                multiple
+                className="sr-only"
+                onChange={async (e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  const loaded = await Promise.all(
+                    files.map(async (file) => ({
+                      name: file.name,
+                      content: bytesToBase64(new Uint8Array(await file.arrayBuffer())),
+                    })),
+                  );
+                  setDocuments((current) => [
+                    ...current.filter((d) => !loaded.some((l) => l.name === d.name)),
+                    ...loaded,
+                  ]);
+                  e.target.value = '';
+                }}
+              />
+              Add files…
+            </label>
+            {documents.length > 0 && (
+              <ul className="mt-2 space-y-1 text-xs text-zinc-700 dark:text-zinc-300">
+                {documents.map((d) => (
+                  <li key={d.name} className="flex items-center gap-2">
+                    <span className="font-mono">{d.name}</span>
+                    <button
+                      type="button"
+                      className="text-zinc-500 hover:text-red-600"
+                      onClick={() =>
+                        setDocuments((current) => current.filter((x) => x.name !== d.name))
+                      }
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </FieldGroup>
+        )}
 
         {!isCbAdes && (
           <FieldGroup
@@ -737,7 +816,7 @@ function FieldGroup({
 }
 
 interface FileLoaderProps {
-  name: 'eaaPayload' | 'issuerCert';
+  name: 'eaaPayload' | 'issuerCert' | 'otherCerts';
   setValue: ReturnType<typeof useForm<EvidenceForm>>['setValue'];
 }
 
@@ -769,7 +848,7 @@ function FileLoader({ name, setValue }: FileLoaderProps) {
 
 interface DragDropTextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  name: 'eaaPayload' | 'issuerCert';
+  name: 'eaaPayload' | 'issuerCert' | 'otherCerts';
   register: ReturnType<typeof useForm<EvidenceForm>>['register'];
   setValue: ReturnType<typeof useForm<EvidenceForm>>['setValue'];
   /** Live form value, used to drive the highlight overlay. Optional. */

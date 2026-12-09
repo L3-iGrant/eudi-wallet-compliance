@@ -23,6 +23,10 @@ export interface Evidence {
   issuerCert?: string;
   statusListUrl?: string;
   typeMetadata?: object;
+  /** CB-AdES: PEM certificates for the paths, such as intermediate CAs. */
+  cbAdesCertificates?: string;
+  /** CB-AdES: the signed data objects (detached payload or sigD files), base64. */
+  cbAdesDocuments?: { name: string; content: string }[];
   /** The result of the CB-AdES validation service for eaaPayload. */
   cbAdesValidation?: CbAdesValidation;
 }
