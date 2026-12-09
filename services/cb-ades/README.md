@@ -28,7 +28,7 @@ result.level, result.signing_certificate
 
 ## Validation service
 
-The CB-AdES module of the portal sends the signature to this service. `POST /verify` takes `{"signature": "<base64 or hex>", "trust_anchors": ["<PEM>"]}` and returns the ETSI EN 319 102-1 indication and sub-indications, the level, and one finding for each control id in `cb_ades.conformance.CONTROLS` (the same list as `packages/engine/src/checks/cb-ades-controls.json`). The service keeps no copy of the input.
+The CB-AdES module of the portal sends the signature to this service. `POST /verify` takes `{"signature": "<base64 or hex>", "trust_anchors": ["<PEM>"]}`, and optionally `certificates` (PEM, such as intermediate CAs the signature lacks; not trusted by themselves) and `documents` (`[{"name": ..., "content": "<base64>"}]`: the files a sigD references, matched by URI or file name, or the detached payload). It returns the ETSI EN 319 102-1 indication and sub-indications, the level, and one finding for each control id in `cb_ades.conformance.CONTROLS` (the same list as `packages/engine/src/checks/cb-ades-controls.json`). The service keeps no copy of the input.
 
 ```bash
 uv sync --all-extras
@@ -48,5 +48,6 @@ In production the portal's nginx forwards `/api/cb-ades/` to the service (`deplo
 | Counter signature of a COSE_Signature or of a counter signature | Context "CounterSignature", the payload is the signature value of the target (RFC 9338 clause 3.3) |
 | NotCertifiedItem | Encoded as the CDDL says; the prose form is read too |
 | Encoding | Deterministic CBOR; received headers are kept as their bytes |
+| Validation time | Now; if the path fails then, the time of the earliest sigTst. A signing certificate issued after that sigTst is not trusted |
 
 Maintained by iGrant.io.

@@ -43,6 +43,8 @@ async function validateCbAdes(evidence: Evidence): Promise<CbAdesValidation> {
       body: JSON.stringify({
         signature: evidence.eaaPayload,
         trust_anchors: evidence.issuerCert ? [evidence.issuerCert] : [],
+        certificates: evidence.cbAdesCertificates ? [evidence.cbAdesCertificates] : [],
+        documents: evidence.cbAdesDocuments ?? [],
       }),
     });
   } catch {

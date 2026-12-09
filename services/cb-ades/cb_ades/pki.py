@@ -19,6 +19,11 @@ from pyhanko_certvalidator import CertificateValidator, ValidationContext
 from pyhanko_certvalidator.authority import CertTrustAnchor, TrustQualifiers
 from pyhanko_certvalidator.errors import PathError, ValidationError
 from pyhanko_certvalidator.path import ValidationPath
+from pyhanko_certvalidator.policy_decl import (
+    CertRevTrustPolicy,
+    FreshnessReqType,
+    RevocationCheckingPolicy,
+)
 
 from cb_ades import labels
 from cb_ades.errors import CbAdesError
@@ -45,6 +50,7 @@ async def validate_pki(
     key_usage: Iterable[str] = (),
     revocation_mode: str = "soft-fail",
     allow_fetching: bool = False,
+    certificates: Iterable[x509.Certificate] = (),
 ) -> PkiValidation:
     """Validates the certification path of the signing certificate and
     the signature of each time-stamp token, and the counter signatures
@@ -52,19 +58,37 @@ async def validate_pki(
 
     ``trust_roots`` are the only trust anchors. The certificates and
     revocation data come from the signature (x5chain, valData, the
-    tokens); ``allow_fetching`` fetches missing ones. ``moment`` is the
-    validation time: by default the time of the earliest signature
-    time-stamp, else now. ``key_usage``: the keyUsage bits the signing
+    tokens) and ``certificates`` (such as intermediate CA certificates the
+    signature lacks); ``allow_fetching`` fetches missing ones. ``moment`` is the
+    validation time. By default the first of these that succeeds counts:
+    now; at the time of the earliest signature time-stamp (the proof that
+    the signature existed while the certificate was valid); both again
+    with the revocation data issued after that time-stamp taken as fresh. A signing
+    certificate issued after that time-stamp is not trusted. ``key_usage``: the keyUsage bits the signing
     certificate must have. ``revocation_mode`` is the one of
     pyhanko-certvalidator: soft-fail (the default) tolerates missing
     revocation data, hard-fail checks the certificates that name a CRL or
     OCSP source, and require checks every certificate, which is the mode
     for a B-LT signature that carries its revocation data."""
     signature = result.signature
-    if moment is None:
-        times = [t.time for t in result.timestamps if t.kind == "sigTst"]
-        moment = min(times) if times else datetime.now(timezone.utc)
-    certificates = list(signature.certificates)
+    times = [t.time for t in result.timestamps if t.kind == "sigTst"]
+    signature_time = min(times) if times else None
+    # The ways to validate, the first that succeeds counts: now; at the
+    # signature time-stamp; then both again with the revocation data issued
+    # after the signature time-stamp taken as fresh.
+    if moment is not None:
+        attempts = [(moment, False)]
+    else:
+        now = datetime.now(timezone.utc)
+        attempts = [(now, False)]
+        if signature_time is not None:
+            attempts += [
+                (signature_time, False),
+                (now, True),
+                (signature_time, True),
+            ]
+    extra = list(certificates)
+    certificates = list(signature.certificates) + extra
     crls: list[bytes] = []
     ocsps: list[bytes] = []
     for header in signature.unsigned_of(labels.VAL_DATA):
@@ -76,7 +100,27 @@ async def validate_pki(
     for timestamp in result.timestamps:
         certificates += timestamp.token.certificates
 
-    def context_at(at: datetime) -> ValidationContext:
+    def context_at(
+        at: datetime, after_signature: bool = False
+    ) -> ValidationContext:
+        """``after_signature``: revocation data issued after the signature
+        time-stamp is fresh enough however old it is now (the signature
+        existed before), as for the long-term levels of AdES."""
+        if after_signature:
+            revocation = {
+                "revinfo_policy": CertRevTrustPolicy(
+                    RevocationCheckingPolicy.from_legacy(revocation_mode),
+                    freshness=timedelta(0),
+                    freshness_req_type=FreshnessReqType.TIME_AFTER_SIGNATURE,
+                    retroactive_revinfo=True,
+                ),
+                "best_signature_time": signature_time,
+            }
+        else:
+            revocation = {
+                "revocation_mode": revocation_mode,
+                "retroactive_revinfo": True,
+            }
         return ValidationContext(
             trust_roots=[_trust_anchor(root) for root in trust_roots],
             other_certs=[_certificate(c) for c in certificates],
@@ -84,34 +128,53 @@ async def validate_pki(
             allow_fetching=allow_fetching,
             crls=crls,
             ocsps=ocsps,
-            revocation_mode=revocation_mode,
-            retroactive_revinfo=True,
             time_tolerance=timedelta(0),
+            **revocation,
         )
 
-    context = context_at(moment)
-    validator = CertificateValidator(
-        _certificate(result.signing_certificate), validation_context=context
-    )
-    try:
-        path = await validator.async_validate_usage(set(key_usage))
-    except (PathError, ValidationError) as error:
+    signing = result.signing_certificate
+    if (
+        signature_time is not None
+        and signing.not_valid_before_utc > signature_time
+    ):
         raise PkiError(
-            f"The signing certificate is not trusted: {error}"
-        ) from error
+            "The signing certificate is not trusted: it was issued after the "
+            "signature time-stamp"
+        )
+    path = None
+    for moment, after_signature in attempts:
+        context = context_at(moment, after_signature)
+        validator = CertificateValidator(
+            _certificate(signing), validation_context=context
+        )
+        try:
+            path = await validator.async_validate_usage(set(key_usage))
+            break
+        except (PathError, ValidationError) as error:
+            failure = error
+    if path is None:
+        raise PkiError(
+            f"The signing certificate is not trusted: {failure}"
+        ) from failure
 
     # Each time-stamp at its own time: an arcTst added years later comes
     # from a TSA whose certificate may postdate the signature time-stamp.
     statuses = []
     for timestamp in result.timestamps:
-        at = max(moment, timestamp.time)
-        kwargs = await cms_basic_validation(
-            timestamp.token.signed_data,
-            validation_context=context if at == moment else context_at(at),
-            status_kwargs={"timestamp": timestamp.time},
-            key_usage_settings=TimestampSignatureStatus.default_usage_constraints(),
-        )
-        status = TimestampSignatureStatus(**kwargs)
+        own = max(moment, timestamp.time)
+        tries = [(attempts[0][0], False), (own, False)]
+        if signature_time is not None and len(attempts) > 1:
+            tries += [(attempts[0][0], True), (own, True)]
+        for at, after_signature in dict.fromkeys(tries):
+            kwargs = await cms_basic_validation(
+                timestamp.token.signed_data,
+                validation_context=context_at(at, after_signature),
+                status_kwargs={"timestamp": timestamp.time},
+                key_usage_settings=TimestampSignatureStatus.default_usage_constraints(),
+            )
+            status = TimestampSignatureStatus(**kwargs)
+            if status.intact and status.valid and status.trusted:
+                break
         if not (status.intact and status.valid and status.trusted):
             raise PkiError(
                 f"The {timestamp.kind} time-stamp is not trusted: {status.summary()}"
@@ -126,6 +189,7 @@ async def validate_pki(
             key_usage=key_usage,
             revocation_mode=revocation_mode,
             allow_fetching=allow_fetching,
+            certificates=extra,
         )
         for counter in result.counter_signatures
     ]
