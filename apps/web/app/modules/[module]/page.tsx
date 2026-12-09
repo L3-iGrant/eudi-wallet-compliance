@@ -112,7 +112,7 @@ const SHIPPED_COPY: Record<string, ShippedCopy> = {
     beyond_etsi: [
       'Plain-English explanations for every control, including our ' +
         'interpretation choices where the specification is open.',
-      'Open-source check functions you can run in your own CI.',
+      'An open-source Python library and validation service you can run in your own CI.',
       'A public catalogue page per control with a stable URL.',
     ],
     run_assessment:

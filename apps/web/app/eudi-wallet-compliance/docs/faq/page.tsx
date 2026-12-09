@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function FAQ() {
   return (
-    <DocsLayout currentSlug="faq" title="FAQ" lastReviewed="2026-05-02">
+    <DocsLayout currentSlug="faq" title="FAQ" lastReviewed="2026-12-09">
       <h2>Is this free?</h2>
       <p>
         Yes. The Self-Assessment runner, the controls catalogue, the
@@ -31,10 +31,12 @@ export default function FAQ() {
       <p>
         No. The engine, the catalogue, and the report all run inside your
         browser. Reports persist to your browser's local storage; downloads
-        are produced client-side. The single exception is the runtime status-
-        list resolver, which fetches the URL declared by the credential when
-        you provide one. That fetch goes directly from your browser to the
-        URL you supplied; no proxy, no logging, no relay.
+        are produced client-side. There are two exceptions. The runtime
+        status-list resolver fetches the URL declared by the credential when
+        you provide one; that fetch goes directly from your browser to the
+        URL you supplied, with no proxy, no logging, and no relay. A CB-AdES
+        signature goes to the iGrant.io CB-AdES validation service, which
+        validates it and keeps no copy.
       </p>
 
       <h2>How accurate is "pass"?</h2>
@@ -127,7 +129,9 @@ export default function FAQ() {
       <h2>How does GDPR apply?</h2>
       <p>
         Reports stay in your browser, so no personal data leaves your
-        device when you run an assessment. The email captured at the
+        device when you run an EAA assessment. A CB-AdES assessment sends
+        the signature, whose signing certificate can name a natural person,
+        to the validation service, which keeps no copy. The email captured at the
         download gate is stored in <code>localStorage</code> alongside the
         report id, with a 365-day TTL; you can clear your browser's site
         data at any point to remove it. We do not send the email to a

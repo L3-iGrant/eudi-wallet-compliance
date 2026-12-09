@@ -14,12 +14,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Third-party attribution `NOTICE` for transitive LGPL-3.0 (`@img/sharp-libvips*`) and CC-BY-4.0 (`caniuse-lite`) dependencies.
 - Dependabot configuration for the npm and GitHub Actions ecosystems.
 - CodeQL static-analysis workflow.
+- CB-AdES module per ETSI TS 119 152-1 (v1.1.1): 328 controls, the Self-Assessment for the Signer and Verifier roles, and 29 auto-tested controls.
+- CB-AdES validation service (`services/cb-ades`): a Python library and FastAPI service that validates a CB-AdES signature and returns the ETSI EN 319 102-1 indication and one verdict per auto-tested control. The portal nginx forwards `/api/cb-ades/` to it.
 
 ### Changed
 
 - `README` rewritten for an open-source audience.
 - `CONTRIBUTING` extended with licensing (Developer Certificate of Origin sign-off, inbound = outbound Apache 2.0), privacy and synthetic-data requirements, specification-text attribution rules, accessibility targets, and governance.
 - `CODEOWNERS` annotated to record iGrant.io, Sweden as the maintainer entity.
+- Shipped modules keep the `modules.yaml` order on the home page and on `/modules`, so EAA Conformance comes first.
+- Privacy, FAQ, evidence types, and report docs describe the CB-AdES validation service.
 
 ## [1.1.0] (2026-05-05)
 

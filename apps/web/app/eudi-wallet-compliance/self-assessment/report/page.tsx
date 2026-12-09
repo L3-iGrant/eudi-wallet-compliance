@@ -2,13 +2,14 @@
 
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Fragment, Suspense, useEffect, useMemo, useState } from 'react';
 import type { AssessmentResult, Verdict } from '@iwc/engine';
 import { loadAllControlsSync } from '@iwc/controls/sync';
 import { controlIdToSlug } from '@iwc/shared';
 import { reportStore } from '../../../../lib/storage';
 import { leadsStore, type Lead } from '../../../../lib/leads';
 import { resolveTenant } from '../../../../lib/tenant';
+import { noteRows } from '../../../../lib/cb-ades';
 
 const STATUS_STYLE: Record<string, string> = {
   pass: 'text-emerald-700 dark:text-emerald-400',
@@ -468,10 +469,10 @@ interface TierGap {
   additionallyRequired: string[];
 }
 
-const INDICATION_STYLE: Record<string, string> = {
-  VALID: 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200',
-  INVALID: 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/30 dark:text-red-200',
-  INDETERMINATE: 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200',
+const INDICATION_PILL: Record<string, string> = {
+  VALID: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+  INVALID: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+  INDETERMINATE: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
 };
 
 /** CB-AdES: the validation result of the signature as a whole (ETSI EN 319 102-1). */
@@ -483,26 +484,41 @@ function ValidationSection({
   return (
     <section
       data-testid="cb-ades-validation"
-      className={`mt-6 rounded-lg border p-4 text-sm ${INDICATION_STYLE[validation.indication] ?? ''}`}
+      className="mt-6 rounded-md border border-zinc-200 bg-zinc-50 p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900/40"
     >
-      <p className="text-xs font-semibold uppercase tracking-wider">
+      <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-500">
         Signature validation (ETSI EN 319 102-1)
       </p>
-      <p className="mt-2 text-base font-semibold">
-        {validation.indication}
-        {validation.subindications.length > 0 && ` · ${validation.subindications.join(', ')}`}
-        {validation.level && ` · CB-AdES-${validation.level}`}
-      </p>
-      {validation.notes.length > 0 && (
-        <ul className="mt-2 space-y-1 font-mono text-xs">
-          {validation.notes.map((note) => (
-            <li key={note} className="break-words">
-              {note}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-2 text-xs opacity-80">{validation.tool}</p>
+      <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-zinc-700 dark:text-zinc-300">
+        <dt className="font-medium">Indication</dt>
+        <dd>
+          <span
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${INDICATION_PILL[validation.indication] ?? ''}`}
+          >
+            {validation.indication}
+          </span>
+        </dd>
+        {validation.subindications.length > 0 && (
+          <>
+            <dt className="font-medium">Sub-indication</dt>
+            <dd>{validation.subindications.join(', ')}</dd>
+          </>
+        )}
+        {validation.level && (
+          <>
+            <dt className="font-medium">Level</dt>
+            <dd>CB-AdES-{validation.level}</dd>
+          </>
+        )}
+        {noteRows(validation.notes).map(([label, value], i) => (
+          <Fragment key={i}>
+            <dt className="font-medium">{label}</dt>
+            <dd className="break-words">{value}</dd>
+          </Fragment>
+        ))}
+        <dt className="font-medium">Validated by</dt>
+        <dd>{validation.tool}</dd>
+      </dl>
     </section>
   );
 }

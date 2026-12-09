@@ -88,4 +88,36 @@ describe('runAssessmentAction', () => {
 
     expect(out).toEqual({ reportId: 'r-3' });
   });
+
+  it('sends a CB-AdES signature to the validation service and passes the result to the engine', async () => {
+    const validation = { indication: 'VALID', subindications: [], notes: [], level: 'B-B', signers: 1, controls: [], tool: 'cb-ades' };
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(validation), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    runAssessmentMock.mockResolvedValueOnce(makeResult('r-4'));
+    const { runAssessmentAction } = await import('../run-assessment');
+    const scope: AssessmentScope = { ...SCOPE, module: 'cb-ades', profile: ['cb-ades'], role: ['signer'] };
+
+    await runAssessmentAction(scope, { eaaPayload: '0oRD', issuerCert: 'PEM' });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/cb-ades/verify');
+    expect(JSON.parse(init.body)).toEqual({ signature: '0oRD', trust_anchors: ['PEM'] });
+    expect(runAssessmentMock.mock.calls[0][1].cbAdesValidation).toEqual(validation);
+    vi.unstubAllGlobals();
+  });
+
+  it('reports the reason when the validation service refuses the signature', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ detail: 'not hex or base64' }), { status: 422 })),
+    );
+    const { runAssessmentAction } = await import('../run-assessment');
+    const scope: AssessmentScope = { ...SCOPE, module: 'cb-ades', profile: ['cb-ades'], role: ['signer'] };
+
+    await expect(runAssessmentAction(scope, { eaaPayload: '??' })).rejects.toThrow(
+      'The CB-AdES validation service refused the input: not hex or base64',
+    );
+    expect(runAssessmentMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });

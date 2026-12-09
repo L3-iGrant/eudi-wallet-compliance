@@ -49,6 +49,11 @@ class Finding:
     status: str  # "pass", "fail" or "na"
     note: str
 
+    def __post_init__(self) -> None:
+        # The portal shows notes as sentences, like the notes of its EAA checks.
+        if not self.note.endswith("."):
+            self.note += "."
+
 
 Outcome = tuple[str, str]
 
@@ -95,7 +100,7 @@ def _only_u_headers(s: CbAdesSignature, unsigned) -> Outcome:
 
 def _u_headers_not_empty(s: CbAdesSignature, unsigned) -> Outcome:
     if labels.U_HEADERS not in s.unprotected:
-        return _na("No uHeaders header parameter")
+        return _na("uHeaders absent; the rule applies only when uHeaders is present")
     if not unsigned:
         return _bad("uHeaders must not be empty (clause 5.3.1)")
     return _ok(f"uHeaders has {len(unsigned)} elements")
@@ -128,7 +133,7 @@ def _certificate_binding(s: CbAdesSignature, unsigned) -> Outcome:
 def _crit_understood(s: CbAdesSignature, unsigned) -> Outcome:
     crit = s.headers.crit
     if not crit:
-        return _na("No crit header parameter")
+        return _na("crit absent; the rule applies only when crit is present")
     for name in crit:
         if name not in UNDERSTOOD:
             return _bad(
@@ -140,7 +145,7 @@ def _crit_understood(s: CbAdesSignature, unsigned) -> Outcome:
 def _counter_signature_sig_d(s: CbAdesSignature, unsigned) -> Outcome:
     counters = [s] if isinstance(s, CounterSignature) else s.counter_signatures
     if not counters:
-        return _na("No counter signature")
+        return _na("No counter signature; the rule applies only to counter signatures")
     if any(c.headers.detached is not None for c in counters):
         return _bad("A counter signature has no sigD (clause 5.2.8.1)")
     return _ok("No counter signature has sigD")
@@ -148,7 +153,7 @@ def _counter_signature_sig_d(s: CbAdesSignature, unsigned) -> Outcome:
 
 def _sig_d_detached(s: CbAdesSignature, unsigned) -> Outcome:
     if s.headers.detached is None:
-        return _na("No sigD header parameter")
+        return _na("sigD absent; the rule applies only when sigD is present")
     if s.payload is not None:
         return _bad("sigD is only for a detached payload (clause 5.2.8.1)")
     return _ok("sigD is present and the payload is detached")
@@ -156,7 +161,7 @@ def _sig_d_detached(s: CbAdesSignature, unsigned) -> Outcome:
 
 def _crit_names_sig_d(s: CbAdesSignature, unsigned) -> Outcome:
     if s.headers.detached is None:
-        return _na("No sigD header parameter")
+        return _na("sigD absent; the rule applies only when sigD is present")
     if labels.SIG_D not in (s.headers.crit or []):
         return _bad("crit must name sigD (clause 5.1.10)")
     return _ok("crit names sigD")
@@ -164,7 +169,7 @@ def _crit_names_sig_d(s: CbAdesSignature, unsigned) -> Outcome:
 
 def _no_content_type_with_sig_d(s: CbAdesSignature, unsigned) -> Outcome:
     if s.headers.detached is None:
-        return _na("No sigD header parameter")
+        return _na("sigD absent; the rule applies only when sigD is present")
     if s.headers.content_type is not None:
         return _bad("content type is not allowed with sigD (clause 5.1.3)")
     return _ok("sigD is present and content type is absent")
@@ -179,7 +184,7 @@ def _rfc3161_only(s: CbAdesSignature, unsigned) -> Outcome:
     if s.headers.payload_timestamps is not None:
         containers.insert(0, ("adoTst", s.headers.payload_timestamps))
     if not containers:
-        return _na("No time-stamp container")
+        return _na("No time-stamp container; the rule applies only when uHeaders holds one")
     for kind, container in containers:
         if not _is_rfc3161_only(container):
             return _bad(
@@ -193,7 +198,7 @@ def _rfc3161_only(s: CbAdesSignature, unsigned) -> Outcome:
 def _one_signature_timestamp(s: CbAdesSignature, unsigned) -> Outcome:
     sig_tst = [h for h in unsigned if h.label == labels.SIG_TST]
     if not sig_tst:
-        return _na("No sigTst")
+        return _na("sigTst absent; the rule applies only when sigTst is present")
     if any(len(h.value.tokens) != 1 for h in sig_tst):
         return _bad("A sigTst contains one time-stamp (clause 6.3, requirement c)")
     return _ok(f"Each of the {len(sig_tst)} sigTst holds one time-stamp")
@@ -203,7 +208,7 @@ def _needs_refs(label: int) -> Callable[..., Outcome]:
     def check(s: CbAdesSignature, unsigned) -> Outcome:
         present = {h.label for h in unsigned}
         if label not in present:
-            return _na(f"No {KINDS[label]}")
+            return _na(f"{KINDS[label]} absent; the rule applies only when {KINDS[label]} is present")
         if labels.REFS not in present:
             return _bad(f"{KINDS[label]} needs the refs element (annex A.1.2)")
         return _ok(f"{KINDS[label]} comes with refs")
@@ -213,7 +218,7 @@ def _needs_refs(label: int) -> Callable[..., Outcome]:
 
 def _policy_store(s: CbAdesSignature, unsigned) -> Outcome:
     if not any(h.label == labels.SIG_PST for h in unsigned):
-        return _na("No sigPSt")
+        return _na("sigPSt absent; the rule applies only when sigPSt is present")
     if s.headers.policy is None:
         return _bad(
             "sigPSt needs the sigPId header parameter (clause 6.3, requirement b)"
@@ -235,13 +240,13 @@ def _u_headers_unprotected(s: CbAdesSignature, unsigned) -> Outcome:
         return _bad("uHeaders is in the protected header")
     if labels.U_HEADERS in s.unprotected:
         return _ok("uHeaders is in the unprotected header")
-    return _na("No uHeaders header parameter")
+    return _na("uHeaders absent; the rule applies only when uHeaders is present")
 
 
 def _val_data_not_empty(s: CbAdesSignature, unsigned) -> Outcome:
     values = [h.value for h in unsigned if h.label == labels.VAL_DATA]
     if not values:
-        return _na("No valData")
+        return _na("valData absent; the rule applies only when valData is present")
     for v in values:
         if not (v.certificates or v.crls or v.ocsps or v.other_revocation):
             return _bad("valData is an empty map (clause 5.3.4)")
@@ -251,7 +256,7 @@ def _val_data_not_empty(s: CbAdesSignature, unsigned) -> Outcome:
 def _refs_not_empty(s: CbAdesSignature, unsigned) -> Outcome:
     values = [h.value for h in unsigned if h.label == labels.REFS]
     if not values:
-        return _na("No refs")
+        return _na("refs absent; the rule applies only when refs is present")
     for v in values:
         if not (v.certificates or v.crls or v.ocsps or v.other):
             return _bad("refs is an empty map (annex A.1.1)")
@@ -278,7 +283,7 @@ STRUCTURE_RULES = [
     # Report only: verify() did not check these before.
     Rule("CB-AdES-5.1.3-01", _signed_only(labels.CONTENT_TYPE, "content type"), False),
     Rule("CB-AdES-5.1.10-01", _signed_only(labels.CRIT, "crit"), False),
-    Rule("CB-AdES-5.1.9-07", _signed_only(labels.CWT_CLAIMS, "The CWT claims"), False),
+    Rule("CB-AdES-5.1.9-07", _signed_only(labels.CWT_CLAIMS, "The CWT claims header parameter"), False),
     Rule("CB-AdES-5.3.1.1-10", _u_headers_unprotected, False),
     Rule("CB-AdES-5.3.4-02", _val_data_not_empty, False),
     Rule("CB-AdES-A.1.1-04", _refs_not_empty, False),
@@ -354,7 +359,7 @@ def findings(signature: CbAdesSignature) -> list[Finding]:
             *(
                 _ok("Each uHeaders element is a byte string that wraps one member")
                 if labels.U_HEADERS in signature.unprotected
-                else _na("No uHeaders header parameter")
+                else _na("uHeaders absent; the rule applies only when uHeaders is present")
             ),
         )
     except CbAdesError as error:
