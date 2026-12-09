@@ -14,7 +14,7 @@ export default function Privacy() {
     <DocsLayout
       currentSlug="privacy"
       title="Privacy"
-      lastReviewed="2026-05-02"
+      lastReviewed="2026-12-09"
     >
       <p>
         The EUDI Wallet Compliance toolkit is designed to be useful without
@@ -38,6 +38,14 @@ export default function Privacy() {
         There is no proxy and no relay. PDF and JSON downloads are produced
         on the client via{' '}
         <code>URL.createObjectURL</code>; the bytes never touch our server.
+      </p>
+      <p>
+        CB-AdES signatures are the exception. A CB-AdES Self-Assessment sends
+        the signature, and the trust anchor if you supply one, to the
+        iGrant.io CB-AdES validation service. The service validates the
+        signature, returns the result to your browser, and keeps no copy of
+        the input. The signing certificate in a signature can name a natural
+        person; use test signatures where you can.
       </p>
       <p>
         Reports are persisted to your browser's <code>localStorage</code>{' '}
@@ -98,8 +106,9 @@ export default function Privacy() {
         </li>
         <li>
           <strong>No credential content.</strong> The bytes of your EAA, the
-          issuer cert, and the type metadata stay in your browser. We have
-          no copy and no way to recover them.
+          issuer cert, and the type metadata stay in your browser. A CB-AdES
+          signature goes to the validation service only for the time of the
+          validation. We have no copy and no way to recover them.
         </li>
         <li>
           <strong>No email-to-page joins.</strong> The email captured at

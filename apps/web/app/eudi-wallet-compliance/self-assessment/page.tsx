@@ -81,7 +81,10 @@ export default function ScopePicker() {
         EUDI Wallet Compliance Self-Assessment
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
-        Pick what you want to assess. The free tool runs locally; reports are kept for 30 days.
+        Pick what you want to assess.{' '}
+        {moduleId === 'cb-ades'
+          ? 'The free tool sends CB-AdES signatures to the iGrant.io validation service, which keeps no copy; reports are kept for 30 days.'
+          : 'The free tool runs locally; reports are kept for 30 days.'}
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-10 space-y-8">

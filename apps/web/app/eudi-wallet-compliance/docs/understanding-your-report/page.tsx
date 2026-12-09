@@ -16,13 +16,14 @@ export default function UnderstandingYourReport() {
     <DocsLayout
       currentSlug="understanding-your-report"
       title="Understanding your report"
-      lastReviewed="2026-05-02"
+      lastReviewed="2026-12-09"
     >
       <p>
         Every assessment lands you on a report page with three sections: the
         summary cards, the verdicts grouped by clause, and the gap analysis
-        for higher tiers. This page explains exactly what each part means
-        and what to do when something is not green.
+        for higher tiers. A CB-AdES report has a signature validation box in
+        place of the gap analysis. This page explains exactly what each part
+        means and what to do when something is not green.
       </p>
 
       <h2>The four verdicts</h2>
@@ -107,6 +108,18 @@ export default function UnderstandingYourReport() {
         When both signals are clear across every higher tier, the section
         opens with a confidence-building emerald banner: "This EAA
         satisfies all controls required for QEAA and PuB-EAA tiers."
+      </p>
+
+      <h2>Signature validation (CB-AdES)</h2>
+      <p>
+        A CB-AdES report opens with the validation result of the signature
+        as a whole, as ETSI EN 319 102-1 defines it: the indication (VALID,
+        INVALID, or INDETERMINATE), the sub-indication when there is one,
+        the baseline level the signature reaches (B-B, B-T, B-LT, or
+        B-LTA), and the reason. INDETERMINATE usually means that the
+        validation needs something the signature does not carry, for
+        example a trust anchor or revocation data. The per-control verdicts
+        below it come from the same validation.
       </p>
 
       <h2>What to do with a fail</h2>

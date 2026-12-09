@@ -60,6 +60,7 @@ export default async function ControlsCataloguePage({ params }: PageProps) {
     auto_tested: autoTestedSet.has(c.id),
   }));
   const autoTestedCount = rows.filter((r) => r.auto_tested).length;
+  const hasTiers = rows.some((r) => r.applies_to.some((t) => t !== 'all'));
 
   // Deduplicate spec sources across the module's controls. The kicker shows
   // the spec citation when there is exactly one (so it never lies about
@@ -91,7 +92,7 @@ export default async function ControlsCataloguePage({ params }: PageProps) {
           Controls catalogue
         </h1>
         <p className="mt-3 max-w-3xl text-base text-zinc-600 dark:text-zinc-400">
-          Filter by profile, role, tier, or requirement level. Search by ID or title.
+          Filter by profile, role, {hasTiers && 'tier, '}or requirement level. Search by ID or title.
           Export the filtered set as CSV, JSON, or YAML. Filter state lives in
           the URL, so a configured view is shareable.
         </p>

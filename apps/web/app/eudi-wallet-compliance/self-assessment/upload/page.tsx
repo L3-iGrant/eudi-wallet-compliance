@@ -462,7 +462,7 @@ function UploadInner() {
             highlight={isCbAdes ? undefined : 'jwt'}
             placeholder={
               isCbAdes
-                ? 'Hex or base64 of the .cbor file, or load the file below'
+                ? '0oRZAq6jASYPoQYaaxk9ExghglkBTTCCAUkwgfCgAwIBAgIURJAG9YrgUf0bEOIRQlPZJO1aftUwCgYIKoZIzj0EAwIw...'
                 : 'eyJhbGciOiJFUzI1NiIsImtpZCI6Imlzc3Vlci1rZXktMSIsInR5cCI6InZjK3NkLWp3dCIsIng1YyI6WyIuLi4iXX0...'
             }
           />
@@ -481,7 +481,7 @@ function UploadInner() {
           affordance="Drop a file or paste below"
           hint={
             isCbAdes
-              ? 'Optional. The PEM root certificate (or certificates) that the signing certificate chains to. Without it, the certificate chain cannot be validated.'
+              ? 'Optional. PEM format. The root certificate that the signing certificate chains to; without it, the chain cannot be validated.'
               : 'Optional. PEM format.'
           }
           error={errors.issuerCert?.message}

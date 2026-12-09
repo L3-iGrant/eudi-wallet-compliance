@@ -14,7 +14,7 @@ export default function EvidenceTypes() {
     <DocsLayout
       currentSlug="evidence-types"
       title="Evidence types"
-      lastReviewed="2026-05-02"
+      lastReviewed="2026-12-09"
     >
       <p>
         The upload form takes four inputs. Only the EAA payload is required;
@@ -171,10 +171,32 @@ MIIBkDCCATagAwIBAgI...
         returns N/A for that check.
       </p>
 
+      <h2>CB-AdES signature (required for CB-AdES)</h2>
+      <p>
+        A CB-AdES signature as specified in ETSI TS 119 152-1: a COSE_Sign1
+        or COSE_Sign structure, CBOR-encoded. Load the binary{' '}
+        <code>.cbor</code> file, or paste it as hex or base64 text. The
+        Self-Assessment sends it to the iGrant.io CB-AdES validation
+        service, which checks the structure, the signature value, the
+        time-stamps, and the certificate chain, and returns one verdict per
+        auto-tested control. A detached payload (sigD) is not resolved, so
+        such a signature gets the sub-indication SIGNED_DATA_NOT_FOUND.
+      </p>
+
+      <h2>Trust anchor (optional, CB-AdES)</h2>
+      <p>
+        PEM-encoded root certificate (or certificates) that the signing
+        certificate chains to. The service validates the chain up to this
+        anchor. Without it, the chain cannot be validated and the result is
+        INDETERMINATE with the sub-indication NO_CERTIFICATE_CHAIN_FOUND. The
+        certificates inside the signature are never used as the anchor.
+      </p>
+
       <h2>What is NOT collected</h2>
       <p>
         Nothing about your evidence leaves your browser unless you explicitly
-        request the runtime resolver (status list URL fetch). The engine, the
+        request the runtime resolver (status list URL fetch) or run a CB-AdES
+        assessment, which sends the signature to the validation service. The engine, the
         catalogue, and the report all run client-side. The downloaded PDF
         and JSON files are produced in your browser via{' '}
         <code>URL.createObjectURL</code>; no upload step.

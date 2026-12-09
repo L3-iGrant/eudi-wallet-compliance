@@ -394,6 +394,7 @@ export function CatalogueTable({
     return options.filter((o) => used.has(o.value));
   };
   const tierOptions = usedOptions(TIER_OPTIONS, (r) => r.applies_to);
+  const hasTiers = tierOptions.some((o) => o.value !== 'all');
 
   // Hydrate filters from URL on mount and whenever search params change.
   // Synchronising local state with an external system (the URL) is the
@@ -609,7 +610,7 @@ export function CatalogueTable({
           selected={filters.roles}
           onChange={(v) => update('roles', v)}
         />
-        {tierOptions.some((o) => o.value !== 'all') && (
+        {hasTiers && (
           <MultiSelect
             label="Tier"
             options={tierOptions}
@@ -742,7 +743,7 @@ export function CatalogueTable({
                 <col style={{ width: '8%' }} />
                 <col />
                 <col style={{ width: '8%' }} />
-                <col style={{ width: '12%' }} />
+                {hasTiers && <col style={{ width: '12%' }} />}
                 <col style={{ width: '11%' }} />
                 <col style={{ width: '14%' }} />
                 <col style={{ width: '11%' }} />
@@ -773,9 +774,11 @@ export function CatalogueTable({
                     dir={sortDir}
                     onClick={onHeaderClick}
                   />
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Applies to
-                  </th>
+                  {hasTiers && (
+                    <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                      Applies to
+                    </th>
+                  )}
                   <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     Profile
                   </th>
@@ -819,9 +822,11 @@ export function CatalogueTable({
                         {r.requirement_level}
                       </span>
                     </td>
-                    <td className="px-4 py-3 align-top">
-                      <FacetTagList values={r.applies_to} labels={APPLIES_TO_LABEL} />
-                    </td>
+                    {hasTiers && (
+                      <td className="px-4 py-3 align-top">
+                        <FacetTagList values={r.applies_to} labels={APPLIES_TO_LABEL} />
+                      </td>
+                    )}
                     <td className="px-4 py-3 align-top">
                       <FacetTagList values={r.profile} labels={PROFILE_LABEL} />
                     </td>
