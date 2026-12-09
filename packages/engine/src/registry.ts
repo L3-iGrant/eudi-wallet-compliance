@@ -35,7 +35,7 @@ export type CheckFunction = (
  */
 export type CheckExtras = Pick<
   Evidence,
-  'issuerCert' | 'statusListUrl' | 'typeMetadata'
+  'issuerCert' | 'statusListUrl' | 'typeMetadata' | 'cbAdesValidation'
 >;
 
 /**

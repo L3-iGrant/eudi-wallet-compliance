@@ -1,0 +1,2169 @@
+# CB-AdES controls from ETSI TS 119 152-1 V1.1.1 (2026-03).
+# Covers clause 5.2.8 (the sigD header parameter: 5.2.8.1, 5.2.8.2.1 to 5.2.8.2.3)
+# and clause 5.3 (new unsigned header parameters: 5.3.1.1 uHeaders, 5.3.2 sigPSt,
+# 5.3.3 sigTst, 5.3.4 valData, 5.3.5.1 to 5.3.5.3 arcTst). PDF pages 24 to 34.
+
+# 5.2.8.1 The sigD header parameter: semantics and syntax
+
+- id: CB-AdES-5.2.8.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD is a signed header parameter
+  spec_text: >-
+    The sigD header parameter shall be a signed header parameter.
+  plain_english: >-
+    Put sigD in the protected header map, so that the signature covers the
+    references to the detached data. A sigD in the unprotected header map is not
+    signed and an attacker could change it without detection.
+  common_mistakes:
+    - Placing sigD in the unprotected header map or inside uHeaders.
+  related_controls:
+    - CB-AdES-5.2.8.1-02
+    - CB-AdES-5.2.8.1-05
+
+- id: CB-AdES-5.2.8.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD uses header label 267
+  spec_text: >-
+    The sigD header parameter shall be a signed header parameter. Its label shall
+    be 267.
+  plain_english: >-
+    Encode the sigD key in the protected header map as the integer 267. A
+    verifier looks for this integer key to find the detached data references.
+  common_mistakes:
+    - Using the text string "sigD" as the map key instead of the integer 267.
+  related_controls:
+    - CB-AdES-5.2.8.1-01
+
+- id: CB-AdES-5.2.8.1-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD is absent when the COSE Payload is attached
+  spec_text: >-
+    The sigD header parameter shall not appear in CB-AdES signatures whose COSE
+    Payload is attached.
+  plain_english: >-
+    When the payload field of the COSE structure holds a byte string (attached
+    payload), the protected header must not contain label 267. sigD is only for
+    signatures whose payload field is nil (detached payload).
+  common_mistakes:
+    - Keeping the concatenated referenced data in the payload field and also adding sigD.
+  related_controls:
+    - CB-AdES-5.2.8.1-04
+
+- id: CB-AdES-5.2.8.1-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 24
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD may be used when the COSE Payload is detached
+  spec_text: >-
+    The sigD header parameter may appear in CB-AdES signatures whose COSE Payload
+    is detached.
+  plain_english: >-
+    A signer that detaches the payload (payload field set to nil) can add sigD to
+    tell the verifier where to get the signed data. Without sigD, the verifier
+    must get the detached payload by other means.
+  related_controls:
+    - CB-AdES-5.2.8.1-03
+
+- id: CB-AdES-5.2.8.1-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: At most one sigD per protected header
+  spec_text: >-
+    A CB-AdES signature shall have at most one sigD header parameter within each
+    present protected header.
+  plain_english: >-
+    Each protected header map can hold label 267 only once. In a COSE_Sign with
+    several signers, each signer layer can have its own sigD.
+  common_mistakes:
+    - Encoding a protected header map with a duplicate key 267, which is also invalid CBOR for COSE.
+  related_controls:
+    - CB-AdES-5.2.8.1-01
+
+- id: CB-AdES-5.2.8.1-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD references one or more detached data objects
+  spec_text: >-
+    The sigD header parameter shall: 1) Reference one or more detached data
+    objects.
+  plain_english: >-
+    The sigD value must point to at least one detached data object. This is why
+    the pars member is a non-empty array of references.
+  related_controls:
+    - CB-AdES-5.2.8.1-14
+
+- id: CB-AdES-5.2.8.1-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD specifies how the references build the COSE Payload
+  spec_text: >-
+    The sigD header parameter shall: 2) Specify how the aforementioned references
+    shall be processed for contributing to build the sequence of octets that shall
+    be the COSE Payload of the CB-AdES signature.
+  plain_english: >-
+    The sigD value must tell the verifier how to turn the referenced objects into
+    the COSE Payload bytes. The mId member names the mechanism that defines this
+    processing.
+  related_controls:
+    - CB-AdES-5.2.8.1-13
+
+- id: CB-AdES-5.2.8.1-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD allows different referencing mechanisms
+  spec_text: >-
+    The sigD header parameter shall: 3) Allow defining different mechanisms for
+    meeting the two aforementioned requirements.
+  plain_english: >-
+    The sigD syntax supports more than one referencing mechanism, selected by the
+    URI in mId. The present document defines ObjectIdByURI and ObjectIdByURIHash.
+  related_controls:
+    - CB-AdES-5.2.8.1-13
+
+- id: CB-AdES-5.2.8.1-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD is absent from counter signatures
+  spec_text: >-
+    The sigD header parameter shall: 4) Not be present as a header parameter of a
+    counter signature, as it is clear what an embedded counter signature signs.
+  plain_english: >-
+    A COSE_Countersignature must not contain label 267 in its headers. The
+    counter signature always signs the signature it is attached to, so no
+    external references are needed.
+  common_mistakes:
+    - Copying the protected header of the counter-signed signature, including sigD, into the counter signature.
+
+- id: CB-AdES-5.2.8.1-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: No chaining of sigD references
+  spec_text: >-
+    Chaining of references shall not be allowed. Only the data objects directly
+    referenced within the sigD header parameter shall contribute to build the COSE
+    Payload. If some referenced object contains in its turn references to other
+    data objects, these last data objects shall not contribute to build the COSE
+    Payload.
+  plain_english: >-
+    Only the objects named in the pars array go into the COSE Payload. If a
+    referenced object itself links to other objects, signer and verifier must not
+    follow those links.
+
+- id: CB-AdES-5.2.8.1-11
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD may carry digest values of the referenced objects
+  spec_text: >-
+    The sigD header parameter may also incorporate digest values of the referenced
+    data objects encapsulated within a CBOR byte string.
+  plain_english: >-
+    A sigD can hold digests of the referenced objects in the hashV member, each
+    one as a CBOR byte string. The ObjectIdByURIHash mechanism uses this option.
+  related_controls:
+    - CB-AdES-5.2.8.1-17
+
+- id: CB-AdES-5.2.8.1-12
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD may carry additional mechanism-specific information
+  spec_text: >-
+    The sigD header parameter may also incorporate any additional information for
+    meeting requirements 1) and 2) as required by the mechanisms mentioned in 3).
+  plain_english: >-
+    A referencing mechanism can define more information that sigD carries, for
+    example content types in ctys. What is allowed depends on the mechanism named
+    in mId.
+
+- id: CB-AdES-5.2.8.1-13
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD mId member is present and is a URI naming the mechanism
+  spec_text: |-
+    1 => #6.32(tstr),    ;mId: URI identifying the mechanism used for referencing and processing each
+                         ;referenced data object
+
+    The mId member shall be present. It shall be an URI identifying the mechanism used for referencing and processing each referenced data object for building the COSE Payload.
+  plain_english: >-
+    The sigD map must contain key 1 with a text string URI tagged with CBOR tag 32.
+    The URI selects the referencing mechanism, for example the ObjectIdByURI or
+    ObjectIdByURIHash URI.
+  common_mistakes:
+    - Encoding mId as a plain text string without CBOR tag 32.
+  related_controls:
+    - CB-AdES-5.2.8.1-07
+    - CB-AdES-5.2.8.1-08
+
+- id: CB-AdES-5.2.8.1-14
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD pars member is a non-empty array of references
+  spec_text: |-
+    2 => [+tstr],   ;pars: References to data objects as per the mechanism identified by mId
+
+    The pars member shall be present. It shall be a non-empty array of strings. Each element of the array shall contain a reference to one data object, as required by the identification mechanism identified in the mId member.
+  plain_english: >-
+    The sigD map must contain key 2 with an array of at least one text string.
+    Each string references exactly one data object in the form that the mId
+    mechanism defines.
+  common_mistakes:
+    - Putting several references in one string, or using an empty array.
+  related_controls:
+    - CB-AdES-5.2.8.1-06
+    - CB-AdES-5.2.8.2.1-01
+
+- id: CB-AdES-5.2.8.1-15
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD hashM is a registered COSE digest algorithm identifier
+  spec_text: |-
+    ? 3 => (int / tstr) ;hashM: Digest algorithm identifier
+
+    The hashM member shall be the identifier of a digest algorithm. Its value shall be one of the identifiers for digest algorithms registered in IANA COSE Algorithms registry (https://www.iana.org/assignments/cose/cose.xml#algorithms), https://www.iana.org/assignments/cose/cose.xml#header-algorithm-parameters or one of the identifiers for digest algorithms defined in IETF RFC 9053 [4], or any future specification that amends, complements, or supersedes it.
+  plain_english: >-
+    Key 3 of the sigD map holds a COSE digest algorithm identifier, for example
+    -16 for SHA-256. The verifier uses this algorithm to recompute the values in
+    hashV.
+  common_mistakes:
+    - Using a signature algorithm identifier such as -7 (ES256) instead of a digest algorithm identifier such as -16 (SHA-256).
+  related_controls:
+    - CB-AdES-5.2.8.1-16
+    - CB-AdES-5.2.8.1-17
+
+- id: CB-AdES-5.2.8.1-16
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: hashM depends on the mechanism and requires hashV
+  spec_text: >-
+    The presence of the hashM member shall be conditional on the definition of the
+    identification mechanism. If this member is present, then hashV member shall
+    be present.
+  plain_english: >-
+    The mechanism in mId decides whether hashM is used. If key 3 is present in
+    sigD, key 4 must also be present.
+  related_controls:
+    - CB-AdES-5.2.8.1-18
+    - CB-AdES-5.2.8.2.2-02
+    - CB-AdES-5.2.8.2.3-02
+
+- id: CB-AdES-5.2.8.1-17
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD hashV holds one digest per pars entry in the same order
+  spec_text: |-
+    ? 4 => [+bstr], ;hashV: Digest values of referenced data objects as per algorithm identified by
+                    ;hashM
+
+    The hashV member shall be a non-empty array of strings. Each element of the array shall contain the digest value of the data object referenced by the parameter value that is present in the same position of the pars array, encapsulated within a CBOR byte string.
+  plain_english: >-
+    Key 4 of the sigD map is a non-empty array of CBOR byte strings, and the digest
+    at index i belongs to the object referenced at index i of pars. The verifier
+    retrieves each object, computes its digest with hashM and compares it with the
+    value at the same index.
+  common_mistakes:
+    - Encoding the digests as hex or base64 text strings instead of CBOR byte strings.
+    - Having a different number of hashV and pars elements, or a different order.
+  related_controls:
+    - CB-AdES-5.2.8.1-15
+    - CB-AdES-5.2.8.1-18
+
+- id: CB-AdES-5.2.8.1-18
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 25
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: hashV depends on the mechanism and requires hashM
+  spec_text: >-
+    The presence of the hashV member shall be conditional on the definition of the
+    identification mechanism. If this member is present, then hashM member shall
+    be present.
+  plain_english: >-
+    The mechanism in mId decides whether hashV is used. If key 4 is present in
+    sigD, key 3 must also be present, so hashM and hashV always appear together.
+  related_controls:
+    - CB-AdES-5.2.8.1-16
+
+- id: CB-AdES-5.2.8.1-19
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD ctys is a non-empty array of content types
+  spec_text: |-
+    ? 5 => [+tstr] ;ctys: Indication of the content type of each referenced object
+
+    The ctys member shall be a non-empty an array of strings. The contents of each element of this array shall have the same semantics of the content type header parameter specified in IETF RFC 9052 [2], clause 3.1.
+  plain_english: >-
+    Key 5 of the sigD map, when present, is a non-empty array. Each element gives
+    the content type of one referenced object, with the same meaning as the COSE
+    content type header parameter (label 3).
+  related_controls:
+    - CB-AdES-5.2.8.1-20
+    - CB-AdES-5.2.8.1-21
+
+- id: CB-AdES-5.2.8.1-20
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ctys has as many elements as pars
+  spec_text: >-
+    There shall be as many elements within the ctys array as elements within the
+    array pars.
+  plain_english: >-
+    When ctys is present, its length must equal the length of pars. A verifier can
+    check this by comparing the two array sizes.
+  related_controls:
+    - CB-AdES-5.2.8.1-14
+    - CB-AdES-5.2.8.1-21
+
+- id: CB-AdES-5.2.8.1-21
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ctys element matches the pars element at the same index, or is null
+  spec_text: >-
+    Each element of the ctys array shall contain the information corresponding to
+    the data object referenced by the parameter value that is present in the same
+    position of the pars array, except if the content type is implied by the data
+    object or the data object is a counter-signed signature: in these cases, the
+    element of the ctys array shall have as value a null (#7.22 or 0xF6).
+  plain_english: >-
+    The content type at index i of ctys describes the object at index i of pars.
+    When the object implies its own content type, or is a counter-signed
+    signature, the element is the CBOR simple value null (0xF6).
+  common_mistakes:
+    - Using an empty text string or CBOR undefined (0xF7) instead of null (0xF6).
+    - Leaving out the element for an object with an implied content type, which shifts the positions.
+  related_controls:
+    - CB-AdES-5.2.8.1-20
+
+- id: CB-AdES-5.2.8.1-22
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigD is placed at the signer layer in COSE_Sign
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign, put sigD in the protected header of the COSE_Signature
+    element of the signer, not in the body layer protected header. Each signer
+    then signs its own sigD.
+  common_mistakes:
+    - Placing sigD in the body layer protected header of a COSE_Sign.
+  related_controls:
+    - CB-AdES-5.2.8.1-01
+
+# 5.2.8.2.1 Mechanisms supported by URI-references: general requirements
+
+- id: CB-AdES-5.2.8.2.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: URI-reference mechanisms use an array of strings in pars
+  spec_text: >-
+    For these referencing mechanisms, the contents of the pars member shall be an
+    array of strings.
+  plain_english: >-
+    For ObjectIdByURI and ObjectIdByURIHash, every pars element is a CBOR text
+    string. Each string carries one URI-reference.
+  related_controls:
+    - CB-AdES-5.2.8.2.1-02
+
+- id: CB-AdES-5.2.8.2.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each pars string is a URI-reference that resolves to a locator
+  spec_text: >-
+    Each string shall be an URI-reference, which, once resolved, shall result in
+    an URI appertaining to the group of URIs that can be classified as locators
+    according to clause 1.1.3 of IETF RFC 3986 [20].
+  plain_english: >-
+    Each pars string must be a URI or relative reference that, after resolution,
+    is a locator such as an http URL. Pure names such as URNs that do not tell
+    how to fetch the object are not allowed.
+  common_mistakes:
+    - Using a URN or a file name without a scheme that cannot be resolved to a locator.
+  related_controls:
+    - CB-AdES-5.2.8.2.1-03
+    - CB-AdES-5.2.8.2.1-04
+
+- id: CB-AdES-5.2.8.2.1-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each URI-reference refers to one data object
+  spec_text: >-
+    Each URI-reference shall refer one data object.
+  plain_english: >-
+    One pars string identifies exactly one detached object. Do not use a
+    reference that returns a collection of objects to be split later.
+
+- id: CB-AdES-5.2.8.2.1-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Relative references resolve against a default HTTP base URI
+  spec_text: >-
+    When resolving an URI-reference which is a relative reference, conforming
+    application shall set a default base HTTP scheme URI when applying clause
+    5.1.4 of IETF RFC 3986 [20].
+  plain_english: >-
+    If a pars string is a relative reference, the application resolves it
+    against a default base URI with the http scheme. Signer and verifier must use
+    the same base so that they fetch the same object.
+  related_controls:
+    - CB-AdES-5.2.8.2.1-02
+
+- id: CB-AdES-5.2.8.2.1-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Dereferencing of HTTP scheme URI-references is supported
+  spec_text: >-
+    Dereferencing URI-references in the HTTP scheme shall be supported.
+  plain_english: >-
+    Every conforming application must be able to fetch detached objects over
+    HTTP. Other schemes are optional.
+  related_controls:
+    - CB-AdES-5.2.8.2.1-06
+    - CB-AdES-5.2.8.2.1-07
+
+- id: CB-AdES-5.2.8.2.1-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: HTTP dereferencing follows the RFC 2616 status codes
+  spec_text: >-
+    Dereferencing an URI-reference in the HTTP scheme shall comply with the Status
+    Code Definitions specified in clause 10 of IETF RFC 2616 [21].
+  plain_english: >-
+    When the application fetches an object over HTTP, it must handle the HTTP
+    status codes as RFC 2616 defines them, for example follow redirects and treat
+    error codes as a failure. Only a successful response body is the object.
+  common_mistakes:
+    - Using the body of an HTTP error page (for example a 404 response) as the referenced object.
+  related_controls:
+    - CB-AdES-5.2.8.2.1-05
+
+- id: CB-AdES-5.2.8.2.1-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.1"
+    page: 26
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Other locator schemes may be supported
+  spec_text: >-
+    Dereferencing URI-references in other locator schemes may be supported.
+  plain_english: >-
+    An application can also fetch objects with other locator schemes, for example
+    https or file. Support for these schemes is optional.
+  related_controls:
+    - CB-AdES-5.2.8.2.1-08
+
+- id: CB-AdES-5.2.8.2.1-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.1"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Other schemes are dereferenced as their scheme specification defines
+  spec_text: >-
+    Dereferencing URI-references within one of such schemes shall be conducted as
+    defined in the corresponding scheme specification.
+  plain_english: >-
+    If an application supports a scheme other than HTTP, it fetches the object as
+    the specification of that scheme defines. This keeps the fetched bytes the
+    same for signer and verifier.
+  related_controls:
+    - CB-AdES-5.2.8.2.1-07
+
+# 5.2.8.2.2 Mechanism ObjectIdByURI
+
+- id: CB-AdES-5.2.8.2.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.2"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURI mechanism identifier
+  spec_text: >-
+    The URL identifying this referencing mechanism shall be
+    "http://uri.etsi.org/19152/ObjectIdByURI".
+  plain_english: >-
+    To select this mechanism, set mId to exactly http://uri.etsi.org/19152/ObjectIdByURI.
+    A verifier compares the string byte for byte.
+  common_mistakes:
+    - Using https instead of http, or adding a trailing slash to the identifier.
+  related_controls:
+    - CB-AdES-5.2.8.1-13
+
+- id: CB-AdES-5.2.8.2.2-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.2"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURI has no hashM and no hashV
+  spec_text: >-
+    For this referencing mechanism, neither hashV, nor hashM shall be present.
+  plain_english: >-
+    When mId is ObjectIdByURI, the sigD map must not contain keys 3 or 4. The
+    referenced bytes themselves are signed, so digests are not used.
+  related_controls:
+    - CB-AdES-5.2.8.1-16
+    - CB-AdES-5.2.8.1-18
+
+- id: CB-AdES-5.2.8.2.2-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.2"
+    page: 26
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURI may carry ctys
+  spec_text: >-
+    Member ctys may be present.
+  plain_english: >-
+    With ObjectIdByURI, the signer can add key 5 with the content types of the
+    referenced objects. This member is optional.
+  related_controls:
+    - CB-AdES-5.2.8.2.2-04
+
+- id: CB-AdES-5.2.8.2.2-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.2"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURI ctys follows clause 5.2.8.1
+  spec_text: >-
+    The semantics and syntax of each element of array ctys shall be as specified
+    in clause 5.2.8.1 of the present document.
+  plain_english: >-
+    If ctys is present with ObjectIdByURI, it follows the general ctys rules: one
+    element per pars entry, in the same order, with null for implied types. No
+    mechanism-specific format applies.
+  related_controls:
+    - CB-AdES-5.2.8.1-19
+    - CB-AdES-5.2.8.1-20
+    - CB-AdES-5.2.8.1-21
+
+- id: CB-AdES-5.2.8.2.2-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.2"
+    page: 26
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURI payload is the concatenation of the dereferenced objects
+  spec_text: |-
+    The stream of octets corresponding to the contribution of the COSE Payload to the computation of the COSE signature value shall be generated as indicated below:
+
+    1) Initialize the stream of octets to an empty stream.
+    2) While there are URI-references in the pars array not visited:
+       - Take the next one.
+       - Dereference the URI referemce, as specified in clause 5.2.8.2.1 of the present document.
+       - Concatenate the resulting octets to the stream of octets that will form the COSE Payload.
+  plain_english: >-
+    Fetch each pars reference in array order and join the raw bytes, with no
+    separators, to make the payload bytes in Sig_structure. The verifier repeats
+    the same steps to rebuild the payload before it checks the signature.
+  common_mistakes:
+    - Adding separators or length prefixes between the dereferenced objects.
+    - Fetching the objects in an order other than the pars array order.
+  related_controls:
+    - CB-AdES-5.2.8.2.1-05
+    - CB-AdES-5.2.8.2.3-07
+
+# 5.2.8.2.3 Mechanism ObjectIdByURIHash
+
+- id: CB-AdES-5.2.8.2.3-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.3"
+    page: 27
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURIHash mechanism identifier
+  spec_text: >-
+    The URL identifying this referencing mechanism shall be
+    "http://uri.etsi.org/19152/ObjectIdByURIHash".
+  plain_english: >-
+    To select this mechanism, set mId to exactly
+    http://uri.etsi.org/19152/ObjectIdByURIHash. A verifier compares the string
+    byte for byte.
+  common_mistakes:
+    - Using https instead of http, or adding a trailing slash to the identifier.
+  related_controls:
+    - CB-AdES-5.2.8.1-13
+
+- id: CB-AdES-5.2.8.2.3-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.3"
+    page: 27
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURIHash requires hashM and hashV
+  spec_text: >-
+    For this referencing mechanism, the hashV, and the hashM members shall be
+    present.
+  plain_english: >-
+    When mId is ObjectIdByURIHash, the sigD map must contain key 3 (hashM) and key
+    4 (hashV). The signature covers these digests instead of the object bytes.
+  related_controls:
+    - CB-AdES-5.2.8.1-15
+    - CB-AdES-5.2.8.1-17
+
+- id: CB-AdES-5.2.8.2.3-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.3"
+    page: 27
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURIHash may carry ctys
+  spec_text: >-
+    For this referencing mechanism, the hashV, and the hashM members shall be
+    present. Member ctys may be present.
+  plain_english: >-
+    With ObjectIdByURIHash, the signer can add key 5 with the content types of the
+    referenced objects. This member is optional.
+  related_controls:
+    - CB-AdES-5.2.8.2.3-04
+
+- id: CB-AdES-5.2.8.2.3-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.3"
+    page: 27
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURIHash hashM, hashV and ctys follow clause 5.2.8.1
+  spec_text: >-
+    The semantics and syntax of hashM, hashV, and ctys shall be as specified in
+    clause 5.2.8.1 of the present document.
+  plain_english: >-
+    The general rules for hashM, hashV and ctys apply unchanged to this
+    mechanism. For example, hashV holds one byte string digest per pars entry in
+    the same order.
+  related_controls:
+    - CB-AdES-5.2.8.1-15
+    - CB-AdES-5.2.8.1-17
+    - CB-AdES-5.2.8.1-19
+
+- id: CB-AdES-5.2.8.2.3-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.3"
+    page: 27
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Objects for hashV digests are retrieved as clause 5.2.8.2.1 defines
+  spec_text: >-
+    For computing the digest values that appear within the hashV member, each data
+    object referenced within the pars member, shall be retrieved as specified in
+    clause 5.2.8.2.1 of the present document.
+  plain_english: >-
+    The signer and the verifier fetch each referenced object with the URI
+    dereferencing rules of clause 5.2.8.2.1 and then hash the fetched bytes with
+    hashM. A verifier that gets different bytes gets a digest mismatch.
+  related_controls:
+    - CB-AdES-5.2.8.2.1-05
+    - CB-AdES-5.2.8.1-17
+
+- id: CB-AdES-5.2.8.2.3-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.3"
+    page: 27
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURIHash signs an empty COSE Payload
+  spec_text: >-
+    When using this mechanism, the COSE Payload shall contribute as an empty
+    stream to the computation of the COSE signature value.
+  plain_english: >-
+    With ObjectIdByURIHash, the payload element of Sig_structure is a zero-length
+    byte string. The referenced data is protected through the digests in the
+    signed sigD header.
+  common_mistakes:
+    - Putting the concatenated referenced objects in the Sig_structure payload, as for ObjectIdByURI.
+  related_controls:
+    - CB-AdES-5.2.8.2.3-07
+
+- id: CB-AdES-5.2.8.2.3-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.8.2.3"
+    page: 27
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ObjectIdByURIHash payload for other uses is built as for ObjectIdByURI
+  spec_text: >-
+    If the COSE Payload is required for other purposes than computing the COSE
+    signature value when this mechanism is used, it shall be generated as
+    specified in clause 5.2.8.2.2.
+  plain_english: >-
+    When an operation needs the actual payload bytes, for example the arcTst
+    message imprint, build them by concatenating the dereferenced objects as
+    ObjectIdByURI does. The empty stream is only for the signature value.
+  common_mistakes:
+    - Using an empty payload in the arcTst message imprint when sigD uses ObjectIdByURIHash.
+  related_controls:
+    - CB-AdES-5.2.8.2.2-05
+    - CB-AdES-5.3.5.3-03
+
+# 5.3.1.1 The uHeaders header parameter: semantics and syntax
+
+- id: CB-AdES-5.3.1.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 27
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: uHeaders is a CBOR array of unsigned values in the unprotected header
+  spec_text: >-
+    The uHeaders parameter, member of the unprotected headers map, shall be a CBOR
+    array whose elements contain CBOR values that are not signed by the CB-AdES
+    signature.
+  plain_english: >-
+    uHeaders is an array in the unprotected header map that holds the values added
+    after signing, such as time-stamps and validation data. An array keeps the
+    order of addition, which the arcTst message imprint needs.
+  related_controls:
+    - CB-AdES-5.3.1.1-08
+    - CB-AdES-5.3.1.1-10
+
+- id: CB-AdES-5.3.1.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 28
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: uHeaders values qualify the signature, the signer or the payload
+  spec_text: >-
+    The uHeaders header parameter shall contain CBOR values that qualify the
+    CB-AdES signature itself, or the signer, or the COSE Payload.
+  plain_english: >-
+    Each uHeaders element gives information about the signature, the signer or
+    the signed payload. Do not use uHeaders for unrelated application data.
+
+- id: CB-AdES-5.3.1.1-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 28
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: New unsigned attributes are appended at the end of uHeaders
+  spec_text: >-
+    New unsigned attributes shall always be added at the end of the uHeaders
+    header parameter, which is a CBOR array.
+  plain_english: >-
+    When you augment a signature, append the new element after the existing
+    ones and keep the existing elements as their exact received bytes. The order
+    in uHeaders shows the order of augmentation and the arcTst imprints depend on
+    it.
+  common_mistakes:
+    - Inserting a new element before existing ones, or sorting the array.
+    - Decoding and re-encoding existing uHeaders elements, which changes their bytes and breaks earlier arcTst imprints.
+  related_controls:
+    - CB-AdES-5.3.5.2-03
+    - CB-AdES-5.3.5.3-05
+
+- id: CB-AdES-5.3.1.1-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 28
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each uHeaders element is a CBOR byte string that wraps the attribute
+  spec_text: |-
+    The unsigned attributes shall be encapsulated in CBOR byte strings before being placed within the uHeaders header parameter (CBOR-bstr-wrapped).
+
+    uHeaders =    [+bstr .cbor UHeaderInstance]         ;an array of CBOR byte strings each on encapsulating
+                                                        ;one instance of UHeaderInstance
+  plain_english: >-
+    Every element of the uHeaders array is a CBOR byte string whose content is the
+    CBOR encoding of a UHeaderInstance map, for example {1 => sigTst}. The wrap
+    keeps the exact bytes of each attribute stable for later time-stamps.
+  common_mistakes:
+    - Placing the UHeaderInstance map directly in the array without the byte string wrap.
+    - Wrapping the bare attribute value (for example the tstContainer) without the UHeaderInstance map and its label.
+  related_controls:
+    - CB-AdES-5.3.1.1-07
+
+- id: CB-AdES-5.3.1.1-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 29
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: CB-AdES unsigned attributes and counter signatures go in uHeaders
+  spec_text: |-
+    The present document specifies:
+
+    1) A CBOR map (sigPSt) containing details for facilitating access to a signature policy document, in clause 5.3.2.
+    2) CBOR objects containing details for a counter signature of the CB-AdES signature itself, in clause 5.1.6.
+    3) A CBOR map (sigTst) containing a time-stamp token on the COSE signature value, in clause 5.3.3.
+    4) A CBOR map (valData) containing certificates and validation data required for validating the signature, in clause 5.3.4.
+    5) A CBOR map (arcTst) containing one or more time-stamp tokens on all the components of the CB-AdES signature, in clause 5.3.5.
+    6) A CBOR map (refs) containing references to certificates and validation data required for validating the signature, in clause A.1.1.
+    7) A CBOR map (sigRTst) containing a time-stamp token on the references to the validation material and the COSE Signature Value, in clause A.1.2.1.
+    8) A CBOR map (rfsTst) containing a time-stamp token on the references to the validation material, in clause A.1.2.2.
+
+    All the CBOR objects listed above shall be placed within the uHeaders header parameter if they are incorporated into the CB-AdES signature.
+  plain_english: >-
+    sigPSt, counter signatures, sigTst, valData, arcTst, refs, sigRTst and rfsTst
+    are only allowed as uHeaders elements. A verifier must not accept them as
+    direct members of the unprotected header map.
+  common_mistakes:
+    - Placing a COSE counter signature (label 11 or 12) directly in the unprotected header map instead of in uHeaders.
+  related_controls:
+    - CB-AdES-5.3.1.1-07
+    - CB-AdES-5.3.1.1-11
+
+- id: CB-AdES-5.3.1.1-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 29
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: uHeaders is identified by 268
+  spec_text: |-
+    The uHeaders CBOR array shall be assigned an identifying tag.
+
+    uHeaders_l = 268
+  plain_english: >-
+    The uHeaders array is the value of key 268 in the unprotected header map. The
+    CDDL names this value uHeaders_l, a header label.
+  common_mistakes:
+    - Encoding uHeaders as CBOR tag 268 around the array instead of using 268 as the map key.
+  related_controls:
+    - CB-AdES-5.3.1.1-10
+
+- id: CB-AdES-5.3.1.1-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 29
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each unsigned attribute has its assigned label
+  spec_text: |-
+    The uHeaders CBOR array shall be assigned an identifying tag. Additionally, each unsigned attribute shall be assigned a label.
+
+    sigTst_l = 1
+    valData_l = 2
+    arcTst_l = 3
+    refs_l = 4
+    sigRTst_l = 5
+    rfsTst_l = 6
+    sigPSt_l = 7
+  plain_english: >-
+    Inside each wrapped UHeaderInstance map, the key tells the attribute type:
+    1 sigTst, 2 valData, 3 arcTst, 4 refs, 5 sigRTst, 6 rfsTst and 7 sigPSt. The
+    UHeaderInstance CDDL also uses 11 and 12 for counter signatures and 33 for
+    x5chain.
+  common_mistakes:
+    - Using the COSE header labels or text names instead of these small integer labels inside UHeaderInstance.
+  related_controls:
+    - CB-AdES-5.3.1.1-04
+
+- id: CB-AdES-5.3.1.1-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 29
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: uHeaders is a non-empty array
+  spec_text: >-
+    The uHeaders header parameter shall be a non-empty array.
+  plain_english: >-
+    If key 268 is present, its array holds at least one wrapped attribute. Leave
+    out key 268 when there is nothing to add.
+  common_mistakes:
+    - Adding an empty uHeaders array to a freshly created signature.
+  related_controls:
+    - CB-AdES-5.3.1.1-01
+
+- id: CB-AdES-5.3.1.1-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 29
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: uHeaders is placed at the signer layer in COSE_Sign
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign, put uHeaders in the unprotected header map of the
+    COSE_Signature element of the signer. Each signer then has its own sequence
+    of time-stamps and validation data.
+  common_mistakes:
+    - Placing uHeaders in the body layer unprotected header of a COSE_Sign.
+  related_controls:
+    - CB-AdES-5.3.5.3-05
+
+- id: CB-AdES-5.3.1.1-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 29
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: uHeaders is a member of the unprotected header map
+  spec_text: >-
+    The uHeaders header parameter shall be incorporated as member of the
+    unprotected header map of the CB-AdES signature.
+  plain_english: >-
+    uHeaders goes in the unprotected header map, never in the protected header.
+    Its content is added after signing, so the signature value cannot cover it.
+  common_mistakes:
+    - Putting uHeaders in the protected header map.
+  related_controls:
+    - CB-AdES-5.3.1.1-06
+
+- id: CB-AdES-5.3.1.1-11
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 30
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: uHeaders should be the only unprotected header parameter
+  spec_text: >-
+    The uHeaders header parameter should be the only header parameter
+    incorporated to the unprotected headers map.
+  plain_english: >-
+    The unprotected header map should contain only key 268. Values outside
+    uHeaders are not covered by arcTst, so they lose long-term protection.
+  common_mistakes:
+    - Leaving x5chain (label 33) or kid directly in the unprotected header map.
+  related_controls:
+    - CB-AdES-5.3.1.1-12
+
+- id: CB-AdES-5.3.1.1-12
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.1.1"
+    page: 30
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Other unsigned values should be placed in uHeaders
+  spec_text: >-
+    Any CBOR value that is not specified in the present document should be
+    incorporated as an element of the uHeaders header parameter.
+  plain_english: >-
+    Unsigned values from other specifications should also go into uHeaders, as
+    wrapped elements with their own label. Then later arcTst time-stamps protect
+    them too.
+  related_controls:
+    - CB-AdES-5.3.1.1-11
+
+# 5.3.2 The sigPSt CBOR map
+
+- id: CB-AdES-5.3.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.2"
+    page: 30
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPSt holds the policy document or a local URI to it
+  spec_text: |-
+    The sigPSt CBOR map shall contain either:
+
+    - the signature policy document which is referenced in the sigPId CBOR map so that the signature policy document can be used for offline and long-term validation; or
+    - a URI referencing a local store where the signature policy document can be retrieved.
+
+    sigPSt = {
+        1 => DocOrLocalURI, ;docOrLocalUri: either the signature policy document itself or a URI
+                            ;referene to it
+        ?2 => oId           ;spDSpec: identifier of the technical specification defining the syntax
+                            ;of the signature policy
+    }
+
+    DocOrLocalURI = {
+        1 => bstr //             ;sigPolDoc: The signature policy document itself
+        2 => #6.32(tstr),        ;sigPolLocalURI: a local URI to the signature policy document
+    }
+  plain_english: >-
+    Key 1 of sigPSt is a map with exactly one choice: key 1 with the policy
+    document bytes, or key 2 with a tag 32 local URI. The policy must be the one
+    that sigPId references, so its digest can be checked.
+  common_mistakes:
+    - Putting both sigPolDoc and sigPolLocalURI in the same DocOrLocalURI map.
+  related_controls:
+    - CB-AdES-5.3.2-02
+    - CB-AdES-5.3.2-03
+
+- id: CB-AdES-5.3.2-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.2"
+    page: 30
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPolDoc holds the policy document in a byte string
+  spec_text: >-
+    The sigPolDoc member shall contain the signature policy document encapsulated
+    within a CBOR byte string.
+  plain_english: >-
+    Put the policy document bytes, unchanged, in a CBOR byte string. A verifier
+    hashes these bytes and compares the result with digAlgVal in sigPId.
+  common_mistakes:
+    - Storing the policy as a text string or a decoded structure instead of the original bytes.
+  related_controls:
+    - CB-AdES-5.3.2-01
+
+- id: CB-AdES-5.3.2-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.2"
+    page: 30
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPolLocalURI points to a local store of the policy document
+  spec_text: >-
+    The sigPolLocalURI member shall have as value the URI pointing to a local
+    store where the present document can be retrieved.
+  plain_english: >-
+    sigPolLocalURI is a tag 32 URI that points to a local copy of the signature
+    policy document. It differs from spURI, which points to a remote location.
+  related_controls:
+    - CB-AdES-5.3.2-01
+
+- id: CB-AdES-5.3.2-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.2"
+    page: 30
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPSt spDSpec identifies the policy syntax specification
+  spec_text: >-
+    The spDSpec member shall identify the technical specification that defines
+    the syntax used for producing the signature policy document.
+  plain_english: >-
+    When key 2 of sigPSt is present, it is an oId map that names the
+    specification of the policy document format. A verifier uses it to know how
+    to parse the stored policy.
+
+# 5.3.3 The sigTst CBOR map
+
+- id: CB-AdES-5.3.3-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.3"
+    page: 31
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigTst holds one or more time-stamps on the signature value
+  spec_text: |-
+    The sigTst CBOR map shall encapsulate one or more electronic time-stamps time-stamping the COSE signature value.
+
+    sigTst = tstContainer
+  plain_english: >-
+    sigTst is a tstContainer with at least one time-stamp token over the COSE
+    signature value. It proves that the signature existed at the time in the
+    token.
+  related_controls:
+    - CB-AdES-5.3.3-02
+
+- id: CB-AdES-5.3.3-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.3"
+    page: 31
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigTst message imprint input is the COSE signature value
+  spec_text: >-
+    The input of the message imprint computation for the time-stamp tokens
+    encapsulated by sigTst CBOR map shall be the COSE signature value present
+    within the CB-AdES signature.
+  plain_english: >-
+    Hash only the raw bytes inside the signature byte string of the signer (the
+    content of the signature field), not its CBOR encoding. The verifier
+    compares this hash with the messageImprint of each time-stamp token.
+  common_mistakes:
+    - Hashing the CBOR-encoded byte string, including its CBOR header bytes, instead of the raw signature bytes.
+    - In a COSE_Sign with several signers, time-stamping the signature value of another signer.
+  related_controls:
+    - CB-AdES-5.3.3-01
+
+# 5.3.4 The valData CBOR map
+
+- id: CB-AdES-5.3.4-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 31
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: valData holds certificates, revocation data, or both
+  spec_text: |-
+    The valData CBOR map shall contain the certificates identified in 1) below, or the revocation data identified in 2) below, or both of them:
+
+    1) Certificate values that are used for validating any digital signature present within any component of the CB-AdES signature regardless the objects that they are signing (these can be, for instance, the COSE signature value within the signature component itself, any counter signature of the CB-AdES signature, or the digital signatures within any time-stamp token, attribute certificate, signed assertion, OCSP response, or CRL, or any other digital signature), without any restrictions.
+    2) Revocation value(s) of the certificate(s) supporting any signature present within any component of the CB-AdES signature mentioned in the previous bullet.
+  plain_english: >-
+    valData carries certificates (key 1, xVals) and revocation data (key 2,
+    rVals) for any signature inside the CB-AdES signature, including time-stamp
+    tokens, counter signatures, OCSP responses and CRLs. Use it to make the
+    signature verifiable offline and in the long term.
+  related_controls:
+    - CB-AdES-5.3.4-02
+
+- id: CB-AdES-5.3.4-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: valData maps are not empty
+  spec_text: >-
+    CB-AdES signatures shall not incorporate empty valData maps.
+  plain_english: >-
+    Each valData map has key 1, key 2, or both. Do not add a valData element when
+    there is no validation data to add.
+  common_mistakes:
+    - Adding an empty valData map during augmentation when all data is already present.
+  related_controls:
+    - CB-AdES-5.3.4-01
+
+- id: CB-AdES-5.3.4-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: xVals has at least one member
+  spec_text: >-
+    xVals map shall have at least one member.
+  plain_english: >-
+    When key 1 of valData is present, xVals holds at least one certificate entry.
+    The CDDL defines xVals as an array of X509OrOther maps.
+  related_controls:
+    - CB-AdES-5.3.4-04
+
+- id: CB-AdES-5.3.4-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: x509Cert holds one DER certificate in a pkiOb
+  spec_text: >-
+    An x509Cert item shall contain one DER-encoded X.509 certificate encapsulated
+    within an instance of pkiOb type.
+  plain_english: >-
+    Each x509Cert entry (key 1 of X509OrOther) is a pkiOb whose val member holds
+    the DER bytes of exactly one certificate. Do not put a certificate chain or a
+    PEM text in one entry.
+  common_mistakes:
+    - Putting the DER byte string directly in X509OrOther instead of in a pkiOb map.
+    - Using PEM text instead of DER bytes.
+  related_controls:
+    - CB-AdES-5.3.4-03
+
+- id: CB-AdES-5.3.4-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: rVals has at least one member
+  spec_text: >-
+    rVals map shall have at least one member.
+  plain_english: >-
+    When key 2 of valData is present, the rVals map has at least one of crlVals,
+    ocspVals or otherVals. An empty rVals map is not allowed.
+  related_controls:
+    - CB-AdES-5.3.4-06
+    - CB-AdES-5.3.4-09
+
+- id: CB-AdES-5.3.4-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: crlVals is a non-empty array of DER CRLs
+  spec_text: >-
+    crlVals member shall be a non-empty array of DER-encoded X.509 CRLs [13].
+  plain_english: >-
+    Key 1 of rVals, when present, is an array with at least one CRL. Each CRL is
+    in DER form.
+  related_controls:
+    - CB-AdES-5.3.4-07
+
+- id: CB-AdES-5.3.4-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each crlVals element holds one DER CRL in a byte string
+  spec_text: >-
+    Each element of crlVals array shall contain one DER-encoded X.509 CRL [13]
+    encapsulated in a CBOR byte string.
+  plain_english: >-
+    Each crlVals element carries exactly one CRL as DER bytes in a CBOR byte
+    string. The CDDL puts this byte string in the val member of a pkiOb map.
+  common_mistakes:
+    - Putting several CRLs in one element.
+  related_controls:
+    - CB-AdES-5.3.4-06
+
+- id: CB-AdES-5.3.4-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Delta CRLs come with the CRLs needed for complete revocation lists
+  spec_text: >-
+    If the validation data contain one or more Delta CRLs, the crlVals member
+    shall contain the set of CRLs required to provide complete revocation lists.
+  plain_english: >-
+    A delta CRL alone is not enough to check revocation. When you add a delta
+    CRL, also add its base CRL so that the verifier has the full list.
+  common_mistakes:
+    - Adding only the delta CRL without its base CRL.
+  related_controls:
+    - CB-AdES-5.3.4-06
+
+- id: CB-AdES-5.3.4-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ocspVals is a non-empty array of DER OCSP responses
+  spec_text: >-
+    ocspVals member shall be a non-empty array of DER-encoded OCSP responses
+    [14].
+  plain_english: >-
+    Key 2 of rVals, when present, is an array with at least one OCSP response.
+    Each response is in DER form.
+  related_controls:
+    - CB-AdES-5.3.4-10
+
+- id: CB-AdES-5.3.4-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.4"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each ocspVals item holds a complete DER OCSPResponse
+  spec_text: >-
+    Each item of ocspVals array shall contain a DER-encoded instance OCSPResponse
+    defined in IETF RFC 6960 [14], clause 4.2.1.
+  plain_english: >-
+    Store the full OCSPResponse structure from RFC 6960, with responseStatus and
+    responseBytes, in the pkiOb val member. A verifier parses it as an
+    OCSPResponse.
+  common_mistakes:
+    - Storing only the BasicOCSPResponse instead of the complete OCSPResponse.
+  related_controls:
+    - CB-AdES-5.3.4-09
+
+# 5.3.5.1 The arcTst CBOR map: semantics and syntax
+
+- id: CB-AdES-5.3.5.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.1"
+    page: 32
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: arcTst time-stamps all components of the signature
+  spec_text: >-
+    The arcTst CBOR map shall encapsulate electronic time-stamps computed on the
+    COSE Payload, the protected headers map or maps (depending on the used
+    signature structure), the COSE signature value, the externally supplied data,
+    when present, and the uHeaders CBOR array within the unprotected headers map
+    at the time of generating each electronic time-stamp.
+  plain_english: >-
+    An archive time-stamp covers the payload, the protected headers, the
+    signature value, any external data and the uHeaders elements present when it
+    is made. Other members of the unprotected header map are not covered.
+  related_controls:
+    - CB-AdES-5.3.5.1-05
+    - CB-AdES-5.3.5.3-01
+
+- id: CB-AdES-5.3.5.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.1"
+    page: 33
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Counter signature validation data is added before the first arcTst
+  spec_text: >-
+    If the CB-AdES signature incorporates a counter signature element, all the
+    required material for conducting the validation of the counter signature
+    shall be incorporated into the CB-AdES signature before generating the first
+    arcTst CBOR map.
+  plain_english: >-
+    Before the first archive time-stamp, add the certificates and revocation data
+    that the counter signature needs. After that point, adding them inside the
+    counter signature would change bytes that arcTst already covers.
+  common_mistakes:
+    - Adding validation data for a counter signature only after the first arcTst.
+  related_controls:
+    - CB-AdES-5.3.5.1-03
+    - CB-AdES-5.3.5.1-04
+
+- id: CB-AdES-5.3.5.1-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.1"
+    page: 33
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Counter signature validation data may sit in the counter signature or the outer signature
+  spec_text: >-
+    This may be done within the counter signature itself or within the containers
+    available within the counter-signed CB-AdES signature.
+  plain_english: >-
+    The validation material for a counter signature can go in the counter
+    signature, or in a valData element of the counter-signed signature. Both
+    places are allowed.
+  related_controls:
+    - CB-AdES-5.3.5.1-02
+
+- id: CB-AdES-5.3.5.1-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.1"
+    page: 33
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Counter signature contents should not change after arcTst
+  spec_text: >-
+    The contents of the counter signature element should not be changed, once it
+    has been time-stamped by the arcTst.
+  plain_english: >-
+    After an arcTst covers a counter signature, do not add or change anything
+    inside that counter signature. Any change makes the arcTst message imprint
+    fail.
+  common_mistakes:
+    - Augmenting a counter signature with its own unsigned values after an arcTst on the outer signature.
+  related_controls:
+    - CB-AdES-5.3.5.1-02
+
+- id: CB-AdES-5.3.5.1-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.1"
+    page: 33
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: arcTst uses the tstContainer of clause 5.4.3.3
+  spec_text: |-
+    arcTst = tstContainer
+
+    The tstContainer member shall be as specified in clause 5.4.3.3 of the present document.
+  plain_english: >-
+    The arcTst value has the same tstContainer structure as sigTst. Check it
+    against the tstContainer rules of clause 5.4.3.3.
+  related_controls:
+    - CB-AdES-5.3.5.1-01
+
+# 5.3.5.2 Generation and incorporation of arcTst
+
+- id: CB-AdES-5.3.5.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.2"
+    page: 33
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Missing validation data is added in a new valData before the arcTst
+  spec_text: |-
+    The steps listed below shall be performed for augmenting a CB-AdES signature by incorporation of a new arcTst CBOR map:
+
+    1) If the CB-AdES signature misses certificates and/or revocation data required for validating the signed objects present in the CB-AdES signature, then these missing certificates and/or revocation data shall be encapsulated within a new valData CBOR map. This new valData CBOR map shall be incorporated to the CB-AdES signature before generating the electronic time-stamp(s) to be encapsulated by the arcTst CBOR map.
+  plain_english: >-
+    Before you request an archive time-stamp, append a new valData element with
+    any certificates or revocation data that are still missing. The new arcTst
+    then also protects this validation data.
+  common_mistakes:
+    - Adding the valData element after the arcTst element, so the archive time-stamp does not cover it.
+  related_controls:
+    - CB-AdES-5.3.5.2-02
+    - CB-AdES-5.3.4-02
+
+- id: CB-AdES-5.3.5.2-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.2"
+    page: 33
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Compute the imprint, request the tokens and build the arcTst
+  spec_text: |-
+    The steps listed below shall be performed for augmenting a CB-AdES signature by incorporation of a new arcTst CBOR map:
+
+    2) Compute the message imprint for the new archive time-stamp token(s), as indicated in clause 5.3.5.3.
+    3) Request as many archive time-stamp token(s) as required to the corresponding time-stamp token Service Providers.
+    4) Build a new arcTst CBOR map, encapsulating the time-stamp token(s) issued in the previous step and wrap it.
+  plain_english: >-
+    Compute the imprint as clause 5.3.5.3 defines, get one or more time-stamp
+    tokens over it and put them in a new tstContainer. All tokens in one arcTst
+    use the same imprint input.
+  related_controls:
+    - CB-AdES-5.3.5.2-03
+    - CB-AdES-5.3.5.3-06
+
+- id: CB-AdES-5.3.5.2-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.2"
+    page: 33
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: The wrapped arcTst is appended as the last uHeaders element
+  spec_text: |-
+    The steps listed below shall be performed for augmenting a CB-AdES signature by incorporation of a new arcTst CBOR map:
+
+    5) Wrap the arcTst CBOR map in a CBOR byte string and incorporate it as the last element in the uHeaders CBOR array.
+  plain_english: >-
+    Put the arcTst in a UHeaderInstance with label 3, wrap it in a CBOR byte
+    string and append it to the end of uHeaders. Elements after it are not
+    covered by this archive time-stamp.
+  common_mistakes:
+    - Inserting the new arcTst element before existing uHeaders elements.
+    - Adding the arcTst map to uHeaders without the CBOR byte string wrap.
+  related_controls:
+    - CB-AdES-5.3.1.1-03
+    - CB-AdES-5.3.1.1-04
+
+# 5.3.5.3 Computation of message-imprint for arcTst
+
+- id: CB-AdES-5.3.5.3-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.3"
+    page: 33
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: arcTst imprint array starts with the context string
+  spec_text: |-
+    For computing the input to the message imprint computation, indicated in step 2) in clause 5.3.5.2, the steps listed below shall be performed:
+
+    1) Initialize an empty CBOR array.
+    2) Add a context text string, whose value shall be either:
+       - "Signature", if the CB-AdES signature is built on the COSE_Sign structure defined in IETF RFC 9052 [2]; or
+       - "Signature1", if the CB-AdES signature is built on the COSE_Sign1 structure defined in IETF RFC 9052 [2]; or
+       - the context text string corresponding to the structure of the CB-AdES signature if it is a counter signature, as specified in clause 3.3 of IETF RFC 9338 [6].
+  plain_english: >-
+    The first element of the imprint array is the same context string as in the
+    COSE Sig_structure of the signature. For a counter signature, use the RFC
+    9338 context that matches the counter-signed structure.
+  common_mistakes:
+    - For a counter signature on a COSE_Sign1, using "CounterSignature" instead of "CounterSignatureV2" (RFC 9338 clause 3.3).
+    - For a counter signature on a COSE_Signature or on another counter signature, using "CounterSignatureV2" instead of "CounterSignature".
+  related_controls:
+    - CB-AdES-5.3.5.3-02
+    - CB-AdES-5.3.5.3-04
+
+- id: CB-AdES-5.3.5.3-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.3"
+    page: 33
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: arcTst imprint includes the protected headers and external data
+  spec_text: |-
+    For computing the input to the message imprint computation, indicated in step 2) in clause 5.3.5.2, the steps listed below shall be performed:
+
+    3) Add the protected header from the body layer, encapsulated in a CBOR byte string. If the body layer does not have the protected header, add a zero-length CBOR byte string.
+    4) If the CB-AdES signature is built on the COSE_Sign structure, then:
+       - If the protected header map is present in the signer layer, add the protected header from the signer layer, encapsulated in a CBOR byte string.
+       - Else if the protected header map is absent in the signer layer, add a zero-length CBOR byte string.
+    5) Add the externally supplied data from the application, encapsulated in a CBOR byte string. If no data is externally supplied to the application, add a zero-length CBOR byte string.
+  plain_english: >-
+    Add the body protected header bytes, then for COSE_Sign the signer protected
+    header bytes, then the external data, each as a byte string. Use the exact
+    protected header bytes from the received signature and never re-encode them.
+  common_mistakes:
+    - Re-encoding the decoded protected header map, which can change the bytes.
+    - Adding a signer layer element for a COSE_Sign1 signature.
+  related_controls:
+    - CB-AdES-5.3.5.3-01
+    - CB-AdES-5.3.5.3-03
+
+- id: CB-AdES-5.3.5.3-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.3"
+    page: 34
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: arcTst imprint includes the payload or the sigD referenced data
+  spec_text: |-
+    For computing the input to the message imprint computation, indicated in step 2) in clause 5.3.5.2, the steps listed below shall be performed:
+
+    6) If the sigD header parameter is absent, then:
+       - If the payload field is present, then add the CBOR byte string of the payload field.
+       - Else if the payload field is absent (COSE Payload is detached, and not explicitly referenced by the sigD header parameter), then retrieve the bytes of the COSE Payload and add them encapsulated in a CBOR byte string.
+    7) If the sigD header parameter is present, retrieve the bytes resulting from processing the contents of its pars member as specified in clause 5.2.8.2.2 of the present document, concatenate them, encapsulate them in a CBOR byte string, and add this CBOR byte string.
+  plain_english: >-
+    Add the payload as a byte string: the attached payload, the detached payload,
+    or the concatenated objects that sigD references. With sigD, always use the
+    ObjectIdByURI concatenation, also when mId is ObjectIdByURIHash.
+  common_mistakes:
+    - Adding an empty byte string when sigD uses ObjectIdByURIHash, instead of the retrieved data objects.
+    - Adding CBOR null for a detached payload instead of the payload bytes.
+  related_controls:
+    - CB-AdES-5.2.8.2.2-05
+    - CB-AdES-5.2.8.2.3-07
+
+- id: CB-AdES-5.3.5.3-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.3"
+    page: 34
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: arcTst imprint includes other_fields for V2 counter signatures and the signature value
+  spec_text: |-
+    For computing the input to the message imprint computation, indicated in step 2) in clause 5.3.5.2, the steps listed below shall be performed:
+
+    8) If the CB-AdES signature is built on a version 2 counter signature defined in IETF RFC 9338 [6], add other_fields CBOR array, as defined in clause 3.3 of IETF RFC 9338 [6].
+    9) Add the CBOR byte string in the signature component.
+  plain_english: >-
+    For a version 2 counter signature, add the other_fields array as RFC 9338
+    defines it, then add the signature value byte string. For other structures,
+    add only the signature value byte string.
+  common_mistakes:
+    - For a counter signature on a COSE_Sign1, leaving out other_fields, which carries the counter-signed signature value.
+  related_controls:
+    - CB-AdES-5.3.5.3-01
+
+- id: CB-AdES-5.3.5.3-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.3"
+    page: 34
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: arcTst imprint includes each uHeaders element in order
+  spec_text: |-
+    For computing the input to the message imprint computation, indicated in step 2) in clause 5.3.5.2, the steps listed below shall be performed:
+
+    10) If the CB-AdES signature is built on the COSE_Sign structure, take the elements in the uHeaders header parameter from the signer layer in the order that they appear within uHeaders, and add them to the CBOR array. If the signer layer does not have the uHeaders header parameter, add a zero-length CBOR byte string.
+    11) Else if the CB-AdES signature is built on the COSE_Sign1 structure, take the elements in the uHeaders header parameter from the body layer in the order that they appear within uHeaders and add them to the CBOR array. If the body layer does not have the uHeaders header parameter, add a zero-length CBOR byte string.
+  plain_english: >-
+    Add each wrapped uHeaders element as its own array item, in array order and
+    as its exact received bytes. If there is no uHeaders, add one zero-length
+    byte string.
+  common_mistakes:
+    - Adding the whole uHeaders array as one nested element instead of each element.
+    - Unwrapping or re-encoding the uHeaders elements before adding them.
+  related_controls:
+    - CB-AdES-5.3.1.1-03
+    - CB-AdES-5.3.5.3-07
+
+- id: CB-AdES-5.3.5.3-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.3"
+    page: 34
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The encoded imprint array is the message imprint input
+  spec_text: |-
+    12) Encode the generated CBOR array in a CBOR byte string.
+
+    The CBOR byte string resulting of step 11) shall be the input to the message imprint computation.
+  plain_english: >-
+    Encode the array and hash the encoded bytes with the time-stamp hash
+    algorithm. This catalogue computes the imprint over the encoded CBOR array
+    without an extra byte string wrapper.
+  why_it_matters: >-
+    Signers and verifiers that disagree on the wrapper get different imprints, so
+    every arcTst fails validation across implementations.
+  common_mistakes:
+    - Wrapping the encoded array in an additional CBOR byte string header before hashing.
+  related_controls:
+    - CB-AdES-5.3.5.3-07
+    - CB-AdES-5.3.5.2-02
+
+- id: CB-AdES-5.3.5.3-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.3.5.3"
+    page: 34
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Validation uses only the uHeaders elements before the arcTst
+  spec_text: |-
+    As a consequence of the previous process, for validating a time-stamp token placed within one specific arcTst CBOR map present in a CB-AdES signature as specified in the first paragraph of this clause, its message imprint shall be built as indicated in steps 1) to 12), BUT replacing 10) and 11) with the following ones:
+
+    10) If the CB-AdES signature is built on the COSE_Sign structure, take the elements in the uHeaders header parameter from the signer layer that precede (appear BEFORE) the arcTst CBOR map that contains the time-stamp token that is being validated, in the order they appear within uHeaders, and add them to the CBOR array. If uHeaders header parameter is not present, add a zero-length CBOR byte string.
+    11) Else if the CB-AdES signature is built on the COSE_Sign1 structure, take the elements in the uHeaders header parameter from the body layer that precede (appear BEFORE) the arcTst CBOR map that contains the time-stamp token that is being validated, in the order they appear within uHeaders, and add them to the CBOR array. If uHeaders header parameter is not present, add a zero-length CBOR byte string.
+  plain_english: >-
+    To check an arcTst, rebuild the imprint with only the uHeaders elements before
+    that arcTst element, then compare it with the messageImprint of each token.
+    Each arcTst in the array has a different imprint input.
+  common_mistakes:
+    - Including the arcTst element itself, or later elements, in the imprint.
+  related_controls:
+    - CB-AdES-5.3.5.3-05
+    - CB-AdES-5.3.5.3-06

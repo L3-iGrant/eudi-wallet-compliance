@@ -1,0 +1,95 @@
+# The CB-AdES validation service (services/cb-ades). Set the image, then
+# apply it in the namespace of the portal:
+#
+#   kubectl -n <namespace> apply -f deploy/cb-ades/k8s.yaml
+#
+# Then set CB_ADES_UPSTREAM=cb-ades.<namespace>.svc.cluster.local:8000 on
+# the portal deployment, and the repository variables CB_ADES_IMAGE_REPO
+# and CB_ADES_DEPLOYMENT=cb-ades (release.yml).
+#
+# The NetworkPolicy works only on a cluster that enforces network
+# policies. Set CB_ADES_ALLOW_FETCHING to "1" only on such a cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cb-ades
+  labels: { app: cb-ades }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cb-ades }
+  template:
+    metadata:
+      labels: { app: cb-ades }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: cb-ades
+          image: IMAGE_REPO:latest
+          ports:
+            - containerPort: 8000
+          env:
+            # The URLs to fetch come from the uploaded signature: "1" only
+            # with the egress rule below in force.
+            - name: CB_ADES_ALLOW_FETCHING
+              value: "0"
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cb-ades
+spec:
+  selector: { app: cb-ades }
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cb-ades
+spec:
+  podSelector:
+    matchLabels: { app: cb-ades }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: eudi-wallet-compliance }
+      ports:
+        - port: 8000
+  egress:
+    # DNS
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    # CRLs, OCSP and CA certificates on the public internet only.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - { port: 80, protocol: TCP }
+        - { port: 443, protocol: TCP }

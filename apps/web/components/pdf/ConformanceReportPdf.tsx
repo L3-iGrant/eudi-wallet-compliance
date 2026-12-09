@@ -214,23 +214,29 @@ const TIER_LABEL: Record<string, string> = {
 const PROFILE_LABEL: Record<string, string> = {
   'sd-jwt-vc': 'SD-JWT VC',
   mdoc: 'ISO mdoc',
+  'cb-ades': 'CB-AdES',
 };
 const ROLE_LABEL: Record<string, string> = {
   issuer: 'Issuer',
   verifier: 'Verifier',
+  signer: 'Signer',
 };
 
 const ROWS_PER_PAGE = 25;
 
 /** Top-level clause label, e.g. EAA-5.2.10.1-04 -> "5.2". */
 function clauseOf(controlId: string): string {
-  const match = controlId.match(/-(\d+\.\d+)/);
+  // Annex clauses (CB-AdES-A.1.1-01) group under their annex, e.g. "A.1".
+  const match = controlId.match(/-(\d+\.\d+)/) ?? controlId.match(/-([A-Z]\.\d+)/);
   return match ? match[1] : 'Other';
 }
 
 function compareClause(a: string, b: string): number {
   if (a === 'Other') return 1;
   if (b === 'Other') return -1;
+  const annexA = /^[A-Z]/.test(a);
+  if (annexA !== /^[A-Z]/.test(b)) return annexA ? 1 : -1;
+  if (annexA) return a.localeCompare(b);
   const [a1 = 0, a2 = 0] = a.split('.').map(Number);
   const [b1 = 0, b2 = 0] = b.split('.').map(Number);
   return a1 !== b1 ? a1 - b1 : a2 - b2;
@@ -436,7 +442,10 @@ function CoverPage({
       </Text>
 
       <Text style={styles.h2}>Scope</Text>
-      <ScopeRow label="Module" value="EAA Conformance" />
+      <ScopeRow
+        label="Module"
+        value={report.scope.module === 'cb-ades' ? 'CB-AdES Signatures' : 'EAA Conformance'}
+      />
       <ScopeRow
         label="Profile"
         value={report.scope.profile.map((p) => PROFILE_LABEL[p] ?? p).join(', ')}
@@ -445,10 +454,24 @@ function CoverPage({
         label="Role"
         value={report.scope.role.map((r) => ROLE_LABEL[r] ?? r).join(', ')}
       />
-      <ScopeRow
-        label="Tier"
-        value={TIER_LABEL[report.scope.tier] ?? report.scope.tier}
-      />
+      {report.scope.module !== 'cb-ades' && (
+        <ScopeRow
+          label="Tier"
+          value={TIER_LABEL[report.scope.tier] ?? report.scope.tier}
+        />
+      )}
+      {report.validation && (
+        <ScopeRow
+          label="Validation"
+          value={[
+            report.validation.indication,
+            ...report.validation.subindications,
+            report.validation.level && `CB-AdES-${report.validation.level}`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        />
+      )}
 
       <Text style={styles.h2}>Summary</Text>
       <View style={styles.summarySection}>
@@ -638,41 +661,45 @@ function ClosingPage({
   return (
     <Page size="A4" style={styles.page}>
       <Text style={styles.brand}>iGrant.io · EUDI Wallet Compliance</Text>
-      <Text style={styles.h1}>Gap analysis</Text>
-      {gaps.length === 0 ? (
-        <Text style={{ fontSize: 10, marginBottom: 18 }}>
-          The chosen scope is already at the highest tier (PuB-EAA), so no
-          tier transitions remain.
-        </Text>
-      ) : (
+      {report.scope.module === 'cb-ades' ? null : (
         <>
-          <Text style={{ fontSize: 10, marginBottom: 6 }}>
-            Two signals per tier card: controls that would fail if assessed at
-            the higher tier (behaviour-aware), and controls that become
-            required at the higher tier and are not yet passing (catalogue
-            upgrade delta).
-          </Text>
-          {allClear && (
-            <Text
-              style={{
-                fontSize: 10,
-                color: EMERALD,
-                marginTop: 8,
-                marginBottom: 4,
-              }}
-            >
-              This EAA satisfies all controls required for QEAA and PuB-EAA tiers.
+          <Text style={styles.h1}>Gap analysis</Text>
+          {gaps.length === 0 ? (
+            <Text style={{ fontSize: 10, marginBottom: 18 }}>
+              The chosen scope is already at the highest tier (PuB-EAA), so no
+              tier transitions remain.
             </Text>
+          ) : (
+            <>
+              <Text style={{ fontSize: 10, marginBottom: 6 }}>
+                Two signals per tier card: controls that would fail if assessed at
+                the higher tier (behaviour-aware), and controls that become
+                required at the higher tier and are not yet passing (catalogue
+                upgrade delta).
+              </Text>
+              {allClear && (
+                <Text
+                  style={{
+                    fontSize: 10,
+                    color: EMERALD,
+                    marginTop: 8,
+                    marginBottom: 4,
+                  }}
+                >
+                  This EAA satisfies all controls required for QEAA and PuB-EAA tiers.
+                </Text>
+              )}
+              {gaps.map((g) => (
+                <GapCardPdf key={g.label} gap={g} />
+              ))}
+            </>
           )}
-          {gaps.map((g) => (
-            <GapCardPdf key={g.label} gap={g} />
-          ))}
         </>
       )}
 
       <Text style={styles.h2}>Methodology</Text>
       <Text style={{ fontSize: 10, marginBottom: 6 }}>
-        Built against ETSI TS 119 472-1 v1.2.1 and the broader EUDI Wallet
+        Built against {report.scope.module === 'cb-ades' ? 'ETSI TS 119 152-1 v1.1.1' : 'ETSI TS 119 472-1 v1.2.1'} and the broader EUDI Wallet
         specification stack (ETSI, IETF, ISO, OpenID, W3C). Each control entry
         in this report links back to a clause in the source specification; see
         the catalogue at the iGrant.io public toolkit for the full citation.

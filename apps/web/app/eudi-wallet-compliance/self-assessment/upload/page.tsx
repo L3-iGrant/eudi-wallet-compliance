@@ -19,11 +19,13 @@ import { runAssessmentAction } from '../../../actions/run-assessment';
 const PROFILE_LABEL: Record<string, string> = {
   'sd-jwt-vc': 'SD-JWT VC',
   mdoc: 'ISO mdoc',
+  'cb-ades': 'CB-AdES',
 };
 
 const ROLE_LABEL: Record<string, string> = {
   issuer: 'Issuer',
   verifier: 'Verifier',
+  signer: 'Signer',
 };
 
 const TIER_LABEL: Record<string, string> = {
@@ -143,7 +145,7 @@ function extractMdocStatusUri(parsed: ParsedMdoc): string | null {
 function looksLikeBinaryCbor(filename: string): boolean {
   const lower = filename.toLowerCase();
   if (lower.endsWith('.cbor.base64') || lower.endsWith('.b64')) return false;
-  return lower.endsWith('.cbor');
+  return lower.endsWith('.cbor') || lower.endsWith('.cbades');
 }
 
 /**
@@ -166,7 +168,7 @@ const EvidenceSchema = z.object({
     .min(1, { message: 'EAA payload is required.' })
     .refine(isValidEvidenceInput, {
       message:
-        'Does not look like an SD-JWT VC compact serialisation or an mdoc CBOR (hex or base64-encoded).',
+        'Does not look like an SD-JWT VC compact serialisation, an mdoc CBOR, or a CB-AdES signature (hex or base64-encoded).',
     }),
   issuerCert: z.string().optional(),
   statusListUrl: z
@@ -321,6 +323,10 @@ function UploadInner() {
       }
       setIfAuto('statusListUrl', extractStatusUri(sd.payload));
       setIfAuto('typeMetadata', extractTypeMetadata(sd.header));
+    } else if (parsed.kind === 'cb-ades') {
+      // No auto-fill: the field is the trust anchor, and the chain in the
+      // signature must not trust itself.
+      setMdocContext(null);
     } else {
       const m: ParsedMdoc = parsed.parsed;
       setMdocContext({
@@ -404,6 +410,8 @@ function UploadInner() {
   // of.
   const focusedControl = params.get('focus');
   const arrivedFromControl = Boolean(focusedControl);
+  const isCbAdes = scope.module === 'cb-ades';
+  const artefact = isCbAdes ? 'CB-AdES signature' : 'EAA';
 
   return (
     <article className="mx-auto max-w-3xl px-6 py-12 sm:py-16">
@@ -417,8 +425,10 @@ function UploadInner() {
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
         {arrivedFromControl
-          ? `Paste your EAA below to see how it scores against ${focusedControl} and the rest of the controls in this scope. Everything stays in your browser; nothing is sent to a server.`
-          : 'Paste your EAA artefacts below. Everything stays in your browser; nothing is sent to a server.'}
+          ? `Paste your ${artefact} below to see how it scores against ${focusedControl} and the rest of the controls in this scope. ${isCbAdes ? 'It goes to the iGrant.io CB-AdES validation service, which keeps no copy.' : 'Everything stays in your browser; nothing is sent to a server.'}`
+          : isCbAdes
+            ? 'Paste your CB-AdES signature below. It goes to the iGrant.io CB-AdES validation service, which keeps no copy.'
+            : 'Paste your EAA artefacts below. Everything stays in your browser; nothing is sent to a server.'}
       </p>
 
       <ScopeSummary scope={scope} />
@@ -430,10 +440,12 @@ function UploadInner() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-8">
         <FieldGroup
-          label="EAA payload"
+          label={isCbAdes ? 'CB-AdES signature' : 'EAA payload'}
           affordance="Drop a file or paste below"
           hint={
-            scope.profile.includes('mdoc') && !scope.profile.includes('sd-jwt-vc')
+            isCbAdes
+              ? 'A COSE_Sign1 or COSE_Sign CB-AdES signature. Accepts a binary .cbor file or hex / base64 text.'
+              : scope.profile.includes('mdoc') && !scope.profile.includes('sd-jwt-vc')
               ? 'mdoc/mDL CBOR. Accepts a binary .cbor file or hex / base64 text.'
               : scope.profile.includes('sd-jwt-vc') && !scope.profile.includes('mdoc')
                 ? 'SD-JWT VC compact serialisation: header.payload.signature with optional ~disclosures.'
@@ -447,8 +459,12 @@ function UploadInner() {
             register={register}
             setValue={setValue}
             value={payloadValue}
-            highlight="jwt"
-            placeholder="eyJhbGciOiJFUzI1NiIsImtpZCI6Imlzc3Vlci1rZXktMSIsInR5cCI6InZjK3NkLWp3dCIsIng1YyI6WyIuLi4iXX0..."
+            highlight={isCbAdes ? undefined : 'jwt'}
+            placeholder={
+              isCbAdes
+                ? 'Hex or base64 of the .cbor file, or load the file below'
+                : 'eyJhbGciOiJFUzI1NiIsImtpZCI6Imlzc3Vlci1rZXktMSIsInR5cCI6InZjK3NkLWp3dCIsIng1YyI6WyIuLi4iXX0...'
+            }
           />
           <FileLoader name="eaaPayload" setValue={setValue} />
         </FieldGroup>
@@ -461,9 +477,13 @@ function UploadInner() {
         )}
 
         <FieldGroup
-          label="Issuer X.509 certificate"
+          label={isCbAdes ? 'Trust anchor' : 'Issuer X.509 certificate'}
           affordance="Drop a file or paste below"
-          hint="Optional. PEM format."
+          hint={
+            isCbAdes
+              ? 'Optional. The PEM root certificate (or certificates) that the signing certificate chains to. Without it, the certificate chain cannot be validated.'
+              : 'Optional. PEM format.'
+          }
           error={errors.issuerCert?.message}
         >
           <DragDropTextarea
@@ -476,20 +496,22 @@ function UploadInner() {
           <FileLoader name="issuerCert" setValue={setValue} />
         </FieldGroup>
 
-        <FieldGroup
-          label="Status list URL"
-          hint="Optional. Used by the runtime resolver to fetch the credential's status."
-          error={errors.statusListUrl?.message}
-        >
-          <input
-            type="url"
-            className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm focus:border-blue-300 focus:outline-2 focus:outline-blue-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
-            placeholder="https://issuer.example/status/list-1"
-            {...register('statusListUrl')}
-          />
-        </FieldGroup>
+        {!isCbAdes && (
+          <FieldGroup
+            label="Status list URL"
+            hint="Optional. Used by the runtime resolver to fetch the credential's status."
+            error={errors.statusListUrl?.message}
+          >
+            <input
+              type="url"
+              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm focus:border-blue-300 focus:outline-2 focus:outline-blue-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+              placeholder="https://issuer.example/status/list-1"
+              {...register('statusListUrl')}
+            />
+          </FieldGroup>
+        )}
 
-        {detectedKind !== 'mdoc' && (
+        {!isCbAdes && detectedKind !== 'mdoc' && (
           <FieldGroup
             label="Type metadata"
             hint="Optional. JSON object that maps to the vct. (SD-JWT VC only; mdoc surfaces its docType and namespaces above instead.)"
@@ -522,7 +544,7 @@ function UploadInner() {
             type="submit"
             disabled={isSubmitting || !hasPayload}
             title={
-              !hasPayload ? 'Paste or drop an EAA payload to run the assessment.' : undefined
+              !hasPayload ? `Paste or drop ${isCbAdes ? 'a CB-AdES signature' : 'an EAA payload'} to run the assessment.` : undefined
             }
             className="inline-flex items-center justify-center gap-2 rounded-md bg-zinc-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-px hover:bg-zinc-800 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
@@ -540,6 +562,14 @@ function parseScope(params: URLSearchParams): AssessmentScope | null {
   const tier = params.get('tier');
   const role = params.getAll('role');
   const profile = params.getAll('profile');
+  if (moduleId === 'cb-ades') {
+    const cbAdesRoles = role.filter((r): r is 'signer' | 'verifier' =>
+      r === 'signer' || r === 'verifier',
+    );
+    if (cbAdesRoles.length === 0) return null;
+    // CB-AdES has no EAA tiers; 'ordinary' only satisfies the shared scope shape.
+    return { module: moduleId, profile: ['cb-ades'], role: cbAdesRoles, tier: 'ordinary' };
+  }
   if (moduleId !== 'eaa-conformance') return null;
   if (tier !== 'ordinary' && tier !== 'qeaa' && tier !== 'pub-eaa') return null;
   const validRoles = role.filter((r): r is 'issuer' | 'verifier' =>
@@ -565,13 +595,17 @@ function ScopeSummary({ scope }: { scope: AssessmentScope }) {
       </p>
       <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-zinc-700 dark:text-zinc-300">
         <dt className="font-medium">Module</dt>
-        <dd>EAA Conformance</dd>
+        <dd>{scope.module === 'cb-ades' ? 'CB-AdES Signatures' : 'EAA Conformance'}</dd>
         <dt className="font-medium">Profile</dt>
         <dd>{scope.profile.map((p) => PROFILE_LABEL[p]).join(', ')}</dd>
         <dt className="font-medium">Role</dt>
         <dd>{scope.role.map((r) => ROLE_LABEL[r]).join(', ')}</dd>
-        <dt className="font-medium">Tier</dt>
-        <dd>{TIER_LABEL[scope.tier]}</dd>
+        {scope.module !== 'cb-ades' && (
+          <>
+            <dt className="font-medium">Tier</dt>
+            <dd>{TIER_LABEL[scope.tier]}</dd>
+          </>
+        )}
       </dl>
     </div>
   );
@@ -715,7 +749,7 @@ function FileLoader({ name, setValue }: FileLoaderProps) {
         className="sr-only"
         accept={
           name === 'eaaPayload'
-            ? '.cbor,.cbor.base64,.b64,.txt,.json,application/cbor'
+            ? '.cbor,.cbades,.cbor.base64,.b64,.txt,.json,application/cbor'
             : '.pem,.crt,.cer,.txt,application/x-pem-file'
         }
         onChange={async (e) => {

@@ -21,6 +21,7 @@ const REVIEW_DATE = '2026-05-01';
 const PROFILE_LABEL: Record<string, string> = {
   'sd-jwt-vc': 'SD-JWT VC',
   mdoc: 'mdoc',
+  'cb-ades': 'CB-AdES',
 };
 
 const ROLE_LABEL: Record<string, string> = {
@@ -29,6 +30,7 @@ const ROLE_LABEL: Record<string, string> = {
   wallet: 'Wallet',
   rp: 'Relying Party',
   qtsp: 'QTSP',
+  signer: 'Signer',
   all: 'All',
 };
 
@@ -51,6 +53,8 @@ interface ShippedCopy {
   scope: string;
   whats_tested: string[];
   beyond_etsi: string[];
+  /** Text of the "Run the assessment" box; the EAA wording when absent. */
+  run_assessment?: string;
 }
 
 const SHIPPED_COPY: Record<string, ShippedCopy> = {
@@ -83,6 +87,39 @@ const SHIPPED_COPY: Record<string, ShippedCopy> = {
         'IDs are linkable from issue trackers, design documents, and audit ' +
         'reports.',
     ],
+  },
+  'cb-ades': {
+    scope:
+      'Covers CB-AdES, the CBOR Advanced Electronic Signatures of ETSI TS ' +
+      '119 152-1: COSE_Sign1 and COSE_Sign signatures with the CB-AdES ' +
+      'header parameters, the uHeaders unsigned properties, and the four ' +
+      'baseline levels B-B, B-T, B-LT and B-LTA. Signer and Verifier roles ' +
+      'are covered. Each control is extracted from the specification and ' +
+      'linked back to its clause and page.',
+    whats_tested: [
+      'The structure of the COSE signature and of its header parameters: ' +
+        'alg, the iat claim, the signing certificate reference (x5t, x5ts ' +
+        'or x5chain), crit, sigD and the placement of uHeaders.',
+      'The unsigned properties in uHeaders: each element is a wrapped map ' +
+        'with one member, time-stamp containers hold RFC 3161 tokens, and ' +
+        'the dependencies between sigPSt, sigPId, refs, sigRTst and rfsTst.',
+      'The baseline level that the signature reaches, and the components ' +
+        'that each level requires or forbids.',
+      'The signature value, the time-stamp imprints, and the certificate ' +
+        'chain up to the trust anchor you supply, with the result as an ' +
+        'ETSI EN 319 102-1 indication.',
+    ],
+    beyond_etsi: [
+      'Plain-English explanations for every control, including our ' +
+        'interpretation choices where the specification is open.',
+      'Open-source check functions you can run in your own CI.',
+      'A public catalogue page per control with a stable URL.',
+    ],
+    run_assessment:
+      'Upload a CB-AdES signature (.cbor), pick the role you are checking ' +
+      'against, get a control-by-control conformance report. No login. ' +
+      'The signature goes to the iGrant.io validation service, which keeps ' +
+      'no copy.',
   },
 };
 
@@ -275,6 +312,7 @@ export default async function ModulePage({ params }: PageProps) {
   const profileEntries = buildEntries(counts.byProfile, PROFILE_LABEL, [
     'sd-jwt-vc',
     'mdoc',
+    'cb-ades',
   ]);
   const roleEntries = buildEntries(counts.byRole, ROLE_LABEL, [
     'issuer',
@@ -282,6 +320,7 @@ export default async function ModulePage({ params }: PageProps) {
     'wallet',
     'rp',
     'qtsp',
+    'signer',
     'all',
   ]);
   const tierEntries = buildEntries(counts.byTier, TIER_LABEL, [
@@ -351,11 +390,11 @@ export default async function ModulePage({ params }: PageProps) {
               Run the assessment
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-              Upload an EAA, pick the role and tier you are checking against,
-              get a control-by-control conformance report. No login.
+              {copy?.run_assessment ??
+                'Upload an EAA, pick the role and tier you are checking against, get a control-by-control conformance report. No login.'}
             </p>
             <Link
-              href="/eudi-wallet-compliance/self-assessment/"
+              href={`/eudi-wallet-compliance/self-assessment/?module=${m.id}`}
               className="mt-4 inline-flex w-full items-center justify-center rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
               Run the Self-Assessment
@@ -436,13 +475,15 @@ export default async function ModulePage({ params }: PageProps) {
             entries={roleEntries}
             total={counts.total}
           />
-          <FacetRow
-            title="By tier"
-            basePath={`${basePath}/tiers`}
-            entries={tierEntries}
-            total={counts.total}
-            slugMap={TIER_SLUG}
-          />
+          {tierEntries.some((e) => e.key in TIER_SLUG) && (
+            <FacetRow
+              title="By tier"
+              basePath={`${basePath}/tiers`}
+              entries={tierEntries}
+              total={counts.total}
+              slugMap={TIER_SLUG}
+            />
+          )}
         </div>
 
       </section>

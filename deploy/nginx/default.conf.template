@@ -26,6 +26,19 @@ server {
         add_header Cache-Control "no-cache, no-store, must-revalidate";
     }
 
+    # The CB-AdES validation service (services/cb-ades). The resolver and
+    # the variable let nginx start when the service does not exist yet;
+    # then this path gives 502 and the rest of the site works.
+    location /api/cb-ades/ {
+        resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
+        set $cb_ades_upstream ${CB_ADES_UPSTREAM};
+        rewrite ^/api/cb-ades/(.*)$ /$1 break;
+        proxy_pass http://$cb_ades_upstream;
+        proxy_set_header Host $host;
+        client_max_body_size 12m;
+        proxy_read_timeout 120s;
+    }
+
     # Next was built with trailingSlash: true so on-site links always
     # use /foo/. For requests that arrive as /foo, fall through the
     # try_files chain to /foo/index.html.

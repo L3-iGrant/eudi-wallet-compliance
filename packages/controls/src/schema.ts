@@ -15,15 +15,24 @@ export const ModuleSchema = z.enum([
   'oid4vp',
   'qtsp',
   'trust-list',
+  'cb-ades',
 ]);
 
 export const RequirementLevelSchema = z.enum(['shall', 'should', 'may']);
 
 export const AppliesToSchema = z.enum(['ordinary-eaa', 'qeaa', 'pub-eaa', 'all']);
 
-export const ProfileSchema = z.enum(['sd-jwt-vc', 'mdoc']);
+export const ProfileSchema = z.enum(['sd-jwt-vc', 'mdoc', 'cb-ades']);
 
-export const RoleSchema = z.enum(['issuer', 'verifier', 'wallet', 'rp', 'qtsp', 'all']);
+export const RoleSchema = z.enum([
+  'issuer',
+  'verifier',
+  'wallet',
+  'rp',
+  'qtsp',
+  'signer',
+  'all',
+]);
 
 export const EvidenceTypeSchema = z.enum([
   'eaa-payload',
@@ -32,11 +41,13 @@ export const EvidenceTypeSchema = z.enum([
   'status-list',
   'type-metadata',
   'trust-list',
+  'cb-ades-signature',
 ]);
 
-// Capitalised prefix(es), e.g. EAA, QEAA, PuB-EAA, then a clause and an
-// optional sequence number: EAA-5.2.1.2-01, QEAA-5.6.2-02, PuB-EAA-5.6.3-03.
-const ID_PATTERN = /^[A-Z][A-Za-z]*(-[A-Z][A-Za-z]*)?-[\d.]+(-\d+)?$/;
+// Capitalised prefix(es), e.g. EAA, QEAA, PuB-EAA, CB-AdES, then a clause
+// (an annex clause starts with its letter) and an optional sequence number:
+// EAA-5.2.1.2-01, QEAA-5.6.2-02, PuB-EAA-5.6.3-03, CB-AdES-A.1.1-01.
+const ID_PATTERN = /^[A-Z][A-Za-z]*(-[A-Z][A-Za-z]*)?-([A-Z]\.)?[\d.]+(-\d+)?$/;
 
 export const ControlSchema = z.object({
   id: z.string().regex(ID_PATTERN, {

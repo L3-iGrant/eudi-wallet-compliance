@@ -1,0 +1,1688 @@
+# CB-AdES controls catalogue.
+# Source: ETSI TS 119 152-1 V1.1.1 (2026-03), CB-AdES digital signatures.
+# This file covers clause 4 (General Requirements, 4.1 to 4.7) and
+# clause 5.1 (Header parameters defined by IETF, 5.1.1 to 5.1.10).
+# Clauses 4.1 and 5.1.1 hold no normative statement, so they have no controls.
+
+# 4.2 Requirements on CB-AdES supporting COSE structures
+
+- id: CB-AdES-4.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.2"
+    page: 12
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A CB-AdES signature may be built on COSE_Sign or on COSE_Sign1
+  spec_text: >-
+    CB-AdES signatures specified in the present document may be built on both
+    types of COSE signature structures specified in IETF RFC 9052 [2], namely:
+    COSE_Sign for multiple signers of the same COSE Payload (specified in
+    clause 4.1 of IETF RFC 9052 [2]), and COSE_Sign1 for one single signer
+    (specified in clause 4.2 of IETF RFC 9052 [2]).
+  plain_english: >-
+    The outer CBOR array can be a COSE_Sign (three elements, with an array of
+    COSE_Signature entries for one or more signers) or a COSE_Sign1 (three
+    elements, with one signature byte string). A verifier must accept both
+    structures and apply the layer rules of the structure it finds.
+  related_controls:
+    - CB-AdES-4.3-01
+
+# 4.3 Requirements on CB-AdES encoding
+
+- id: CB-AdES-4.3-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.3"
+    page: 12
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A CB-AdES signature may be untagged or carry the COSE_Sign or COSE_Sign1 CBOR tag
+  spec_text: >-
+    CB-AdES signatures specified in the present document may be encoded as
+    untagged (COSE_Sign and COSE_Sign1) or tagged, namely COSE_Sign_Tagged
+    (specified in clause 4.1 of IETF RFC 9052 [2]), and COSE_Sign1_Tagged
+    (specified in clause 4.2 of IETF RFC 9052 [2]).
+  plain_english: >-
+    The signature array can appear bare or wrapped in CBOR tag 98
+    (COSE_Sign_Tagged) or tag 18 (COSE_Sign1_Tagged). A parser must strip an
+    optional tag first and then identify the structure from the tag or from the
+    shape of the array.
+  common_mistakes:
+    - A parser that rejects untagged input, or that cannot tell COSE_Sign from COSE_Sign1 when no tag is present.
+  related_controls:
+    - CB-AdES-4.2-01
+
+# 4.4 Requirements on CB-AdES headers
+
+- id: CB-AdES-4.4-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.4"
+    page: 12
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The unprotected headers map shall contain only the uHeaders member, a CBOR array
+  spec_text: >-
+    The unprotected headers map in CB-AdES signatures (regardless they are
+    within the body layer or the signer layer) shall contain only one member,
+    namely the uHeaders header parameter (specified in clause 5.3 of the
+    present document), which is defined as a CBOR array.
+  plain_english: >-
+    Every unsigned component of a CB-AdES signature goes into one array under
+    the uHeaders label, so the unprotected headers map has that single key or
+    is empty. The array keeps the order in which the unsigned components were
+    added, which a CBOR map cannot do.
+  common_mistakes:
+    - Putting an unsigned x5chain (label 33) or a counter signature directly into the unprotected headers map instead of into uHeaders.
+    - Encoding uHeaders as a CBOR map instead of a CBOR array.
+  related_controls:
+    - CB-AdES-4.4-03
+    - CB-AdES-4.4-04
+    - CB-AdES-5.1.6-01
+    - CB-AdES-5.1.8-02
+
+- id: CB-AdES-4.4-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.4"
+    page: 13
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A COSE_Sign based CB-AdES may have protected header parameters in the body and signer layers
+  spec_text: >-
+    CB-AdES signatures supported by a COSE_Sign structure: 1) May include
+    protected header parameters in both, the body layer and the signer layer.
+  plain_english: >-
+    In a COSE_Sign, both the protected map of the outer array and the protected
+    map of each COSE_Signature can carry signed header parameters. Each header
+    parameter clause of the specification says in which layer that parameter
+    goes.
+  related_controls:
+    - CB-AdES-4.4-03
+    - CB-AdES-4.4-04
+
+- id: CB-AdES-4.4-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.4"
+    page: 13
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A COSE_Sign based CB-AdES shall not have uHeaders in the body layer
+  spec_text: >-
+    CB-AdES signatures supported by a COSE_Sign structure: 2) Shall not contain
+    the uHeaders unprotected header parameter in the body layer.
+  plain_english: >-
+    In a COSE_Sign, the unprotected map of the outer array must not hold
+    uHeaders, so with clause 4.4 it stays empty. Unsigned components belong to
+    one signer and go into the unprotected map of that COSE_Signature.
+  common_mistakes:
+    - Adding time-stamps or validation data for a COSE_Sign to the body layer unprotected map instead of to the signer layer.
+  related_controls:
+    - CB-AdES-4.4-01
+    - CB-AdES-4.4-04
+
+- id: CB-AdES-4.4-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.4"
+    page: 13
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A COSE_Sign based CB-AdES may have uHeaders in the signer layer
+  spec_text: >-
+    CB-AdES signatures supported by a COSE_Sign structure: 3) May include the
+    uHeaders unprotected header parameter in the signer layer.
+  plain_english: >-
+    Each COSE_Signature of a COSE_Sign can carry its own uHeaders array in its
+    unprotected map. This is the only place where unsigned components of a
+    COSE_Sign based CB-AdES can go.
+  related_controls:
+    - CB-AdES-4.4-01
+    - CB-AdES-4.4-03
+
+- id: CB-AdES-4.4-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.4"
+    page: 13
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A COSE_Sign1 based CB-AdES shall carry its header parameters at the body layer
+  spec_text: >-
+    CB-AdES signatures supported by a COSE_Sign1 structure shall include header
+    parameters at the body layer (as they do not have signer layer).
+  plain_english: >-
+    A COSE_Sign1 has only one protected map and one unprotected map, the first
+    element and the second map of the outer array. All signed header parameters
+    go into that protected map and all unsigned components go into uHeaders in
+    that unprotected map.
+  related_controls:
+    - CB-AdES-4.4-01
+
+- id: CB-AdES-4.4-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.4"
+    page: 13
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Header parameters defined or profiled by the specification shall be incorporated as it specifies
+  spec_text: >-
+    New header parameters defined in the present document, or already defined
+    elsewhere but further profiled in the present document, shall be
+    incorporated into the CB-AdES signature as specified in the present
+    document.
+  plain_english: >-
+    For the header parameters in clauses 5.1 to 5.3, the signer must follow the
+    rules on signed or unsigned use, label and layer that each clause gives. A
+    general COSE library default (for example alg in the unprotected map) is
+    not sufficient when it differs from these rules.
+  related_controls:
+    - CB-AdES-4.4-07
+
+- id: CB-AdES-4.4-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.4"
+    page: 13
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Other header parameters may be added as signed header parameters or as uHeaders elements
+  spec_text: >-
+    Header parameters defined elsewhere and not further profiled by the present
+    document, may also be added as signed header parameters or as elements of
+    uHeaders header parameter within the CB-AdES, in accordance with the
+    requirements defined in the present document (for example, those applicable
+    to CB-AdES signatures supported by a COSE_Sign structure). Their semantics
+    and processing are out of the scope of the present document.
+  plain_english: >-
+    A signer can add other registered COSE header parameters, either in the
+    protected map or as an element of uHeaders, never as a direct member of the
+    unprotected map. The layer rules of clause 4.4 still apply to them, but the
+    specification does not define how a verifier processes them.
+  related_controls:
+    - CB-AdES-4.4-01
+    - CB-AdES-4.4-06
+
+# 4.5 Requirements on Payload
+
+- id: CB-AdES-4.5-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.5"
+    page: 13
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The COSE Payload may be attached or detached
+  spec_text: >-
+    In CB-AdES signatures, the COSE Payload may be attached or detached.
+  plain_english: >-
+    The payload element of the COSE array can hold the signed data as a byte
+    string, or be nil when the data is transported separately. A verifier of a
+    detached signature needs the data from outside the signature to rebuild
+    the Sig_structure.
+  related_controls:
+    - CB-AdES-4.5-02
+
+- id: CB-AdES-4.5-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.5"
+    page: 13
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A detached COSE Payload may be one object or the concatenation of several objects
+  spec_text: >-
+    Detached COSE Payload may either be one detached object, or result from the
+    concatenation of more than one detached data objects. See the specification
+    of sigD signed header parameter in clause 5.2.8 of the present document.
+  plain_english: >-
+    When the payload is detached, it can be a single external object or the
+    concatenation of several external data objects. For the multi-object case
+    the sigD signed header parameter tells the verifier which objects to fetch
+    and how to combine them.
+  related_controls:
+    - CB-AdES-4.5-01
+
+# 4.6 Requirements on map keys and data tags
+
+- id: CB-AdES-4.6-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.6"
+    page: 13
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Keys of the CBOR maps of the new CB-AdES types shall be integers
+  spec_text: >-
+    The present document specifies new CBOR types with the following criteria:
+    The keys of the CBOR maps pairs shall be integers.
+  plain_english: >-
+    The maps inside the CB-AdES components that this specification defines
+    (for example SrCm) use integer keys, not text keys. An
+    encoder that writes text keys such as "commId" produces a non-conformant
+    component.
+  common_mistakes:
+    - Encoding the map of a new CB-AdES component with the CDDL member names as text keys instead of the integer keys.
+  related_controls:
+    - CB-AdES-4.6-02
+
+- id: CB-AdES-4.6-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.6"
+    page: 13
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Tags of new CBOR tagged data items shall be integers
+  spec_text: >-
+    The present document specifies new CBOR types with the following criteria:
+    Tags for new CBOR tagged data items shall also be integers.
+  plain_english: >-
+    Where a CB-AdES component distinguishes alternatives with a tag, the tag is
+    an integer value. This keeps the encoding compact and matches the integer
+    labels used for the header parameters.
+  related_controls:
+    - CB-AdES-4.6-01
+
+# 4.7 Requirements on encapsulation in CBOR byte strings
+
+- id: CB-AdES-4.7-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "4.7"
+    page: 13
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: CBOR encapsulated in byte strings shall follow the encoding restrictions of RFC 9052 clause 9
+  spec_text: >-
+    The present document requires to encapsulate CBOR components in CBOR byte
+    strings. This encapsulation shall be performed using the CBOR encoding
+    restrictions defined in clause 9 of IETF RFC 9052 [2].
+  plain_english: >-
+    When a CB-AdES component is encoded as CBOR and then wrapped in a byte
+    string, the inner encoding must use definite lengths and the shortest form
+    of each argument, as RFC 9052 clause 9 requires. Hash and signature inputs
+    are computed over these bytes, so a different encoding of the same value
+    breaks validation.
+  common_mistakes:
+    - Decoding and re-encoding received header bytes when augmenting a signature. Keep the exact bytes as received and use deterministic CBOR only for new encoding.
+    - Using indefinite-length arrays or maps inside a wrapped component.
+
+# 5.1.2 The alg (algorithm) header parameter
+
+- id: CB-AdES-5.1.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.2"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The alg header parameter shall be a signed header parameter
+  spec_text: >-
+    The alg header parameter shall be a signed header parameter that qualifies
+    the signature.
+  plain_english: >-
+    The alg header parameter (label 1) goes into the protected headers map so
+    that the signature covers the algorithm choice. An alg in the unprotected
+    map or in uHeaders does not satisfy this rule.
+  common_mistakes:
+    - Placing alg in the unprotected headers map, which some COSE libraries allow.
+  related_controls:
+    - CB-AdES-5.1.2-06
+
+- id: CB-AdES-5.1.2-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.2"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The alg header parameter shall have the semantics of RFC 9052 clause 3.1
+  spec_text: >-
+    The alg header parameter shall have the semantics specified in IETF RFC
+    9052 [2], clause 3.1.
+  plain_english: >-
+    The value of alg identifies the algorithm used to compute the signature
+    value of the COSE structure. A verifier uses it to select the verification
+    algorithm and must not use any other source for that choice.
+  related_controls:
+    - CB-AdES-5.1.2-03
+
+- id: CB-AdES-5.1.2-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.2"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The alg header parameter shall have the syntax of RFC 9052 clause 3.1
+  spec_text: >-
+    The alg header parameter shall have the syntax specified in IETF RFC 9052
+    [2], clause 3.1.
+  plain_english: >-
+    The value of alg is an integer or a text string, as RFC 9052 clause 3.1
+    defines. Registered signature algorithms use their negative integer
+    identifiers, for example -7 for ES256.
+  related_controls:
+    - CB-AdES-5.1.2-02
+    - CB-AdES-5.1.2-05
+
+- id: CB-AdES-5.1.2-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.2"
+    page: 14
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The alg value should be a signature algorithm recommended by ETSI TS 119 312
+  spec_text: >-
+    Its value should be one of the algorithms for digital signatures
+    recommended by in ETSI TS 119 312 [19].
+  plain_english: >-
+    The signer should choose a signature algorithm that ETSI TS 119 312 lists
+    as recommended, such as ECDSA or RSA-PSS with SHA-2 at adequate key sizes.
+    A verifier can flag a signature that uses an algorithm outside that list.
+  related_controls:
+    - CB-AdES-5.1.2-05
+
+- id: CB-AdES-5.1.2-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.2"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The alg identifier shall be registered in the IANA COSE Algorithms registry
+  spec_text: >-
+    The identifier of the algorithm shall be one of the identifiers registered
+    at the IANA "COSE Algorithms"
+    (https://www.iana.org/assignments/cose/cose.xhtml#algorithms).
+  plain_english: >-
+    The alg value must be an identifier that exists in the IANA COSE
+    Algorithms registry, so private or unregistered values are not allowed. The
+    identifier must also be a signature algorithm, not a hash or MAC
+    algorithm.
+  common_mistakes:
+    - Using a private-use negative value or a JOSE text name such as "ES256" instead of the registered integer.
+  related_controls:
+    - CB-AdES-5.1.2-03
+    - CB-AdES-5.1.2-04
+
+- id: CB-AdES-5.1.2-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.2"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In a COSE_Sign, the alg header parameter shall be placed at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign, alg goes into the protected map of each COSE_Signature,
+    because each signer can use a different algorithm. An alg only in the body
+    layer protected map does not satisfy this rule.
+  common_mistakes:
+    - Putting alg once in the body layer of a COSE_Sign for all signers.
+  related_controls:
+    - CB-AdES-5.1.2-01
+
+# 5.1.3 The content type (content type) header parameter
+
+- id: CB-AdES-5.1.3-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.3"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The content type header parameter shall be a signed header parameter
+  spec_text: >-
+    The content type header parameter shall be a signed header parameter that
+    qualifies the COSE Payload.
+  plain_english: >-
+    When present, content type (label 3) goes into the protected headers map
+    so that the signature covers the declared type of the payload. A content
+    type in the unprotected map or in uHeaders does not satisfy this rule.
+  related_controls:
+    - CB-AdES-5.1.3-07
+
+- id: CB-AdES-5.1.3-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.3"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The content type header parameter shall have the semantics of RFC 9052 clause 3.1
+  spec_text: >-
+    The content type header parameter shall have the semantics specified in
+    IETF RFC 9052 [2], clause 3.1.
+  plain_english: >-
+    The value of content type says what type of data the COSE Payload is. It
+    describes the signed data, not the signature itself.
+  related_controls:
+    - CB-AdES-5.1.3-06
+
+- id: CB-AdES-5.1.3-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.3"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The content type header parameter shall not be present when sigD is present
+  spec_text: >-
+    The content type header parameter shall not be present if the sigD header
+    parameter, specified in clause 5.2.8 of the present document, is present
+    within the CB-AdES signature.
+  plain_english: >-
+    When the protected map holds sigD (label 267), it must not also hold
+    content type (label 3). The sigD parameter itself gives the type of each
+    detached data object.
+  common_mistakes:
+    - Keeping a default content type in the protected header when switching to a sigD detached signature.
+  related_controls:
+    - CB-AdES-5.1.3-04
+    - CB-AdES-5.1.3-05
+
+- id: CB-AdES-5.1.3-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.3"
+    page: 14
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The content type header parameter should not be present if the payload implies the content type
+  spec_text: >-
+    The content type header parameter should not be present if the content
+    type is implied by the COSE Payload.
+  plain_english: >-
+    When the type of the payload is already clear from the payload itself or
+    from its context, the signer should leave content type out. This avoids a
+    second, possibly inconsistent, statement of the type.
+  related_controls:
+    - CB-AdES-5.1.3-03
+
+- id: CB-AdES-5.1.3-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.3"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The content type header parameter shall not be present when the payload is a counter-signed signature
+  spec_text: >-
+    The content type header parameter shall not be present if the COSE Payload
+    is a (counter-signed) signature.
+  plain_english: >-
+    A counter signature, whose signed data is another signature, must not
+    carry content type in its protected map. This applies to CB-AdES counter
+    signatures placed in uHeaders.
+  related_controls:
+    - CB-AdES-5.1.3-03
+    - CB-AdES-5.1.6-02
+
+- id: CB-AdES-5.1.3-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.3"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The content type header parameter shall have the syntax of RFC 9052 clause 3.1
+  spec_text: >-
+    The content type header parameter shall have the syntax specified in IETF
+    RFC 9052 [2], clause 3.1.
+  plain_english: >-
+    The value of content type is either an unsigned integer (a CoAP Content
+    Format) or a text string with a media type. Other CBOR types are not
+    allowed.
+  related_controls:
+    - CB-AdES-5.1.3-02
+
+- id: CB-AdES-5.1.3-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.3"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In a COSE_Sign, the content type header parameter shall be placed at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign, content type goes into the protected map of the
+    COSE_Signature of each signer, not into the body layer. Each signer thus
+    states the content type that it signs.
+  related_controls:
+    - CB-AdES-5.1.3-01
+
+# 5.1.4 The kid (key identifier) header parameter
+
+- id: CB-AdES-5.1.4-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.4"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The kid header parameter shall be a signed header parameter
+  spec_text: >-
+    The kid header parameter shall be a signed header parameter that qualifies
+    the signature.
+  plain_english: >-
+    When present, kid (label 4) goes into the protected headers map. A kid in
+    the unprotected map or in uHeaders does not satisfy this rule.
+  common_mistakes:
+    - Putting kid in the unprotected header, which is common in plain COSE usage.
+  related_controls:
+    - CB-AdES-5.1.4-06
+
+- id: CB-AdES-5.1.4-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.4"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The kid header parameter shall have the semantics of RFC 9052 clause 3.1
+  spec_text: >-
+    The kid header parameter shall have the semantics specified in IETF RFC
+    9052 [2], clause 3.1.
+  plain_english: >-
+    The kid value is a key identifier that helps a recipient find the key used
+    to sign. It is not unique by itself and does not authenticate the key.
+  related_controls:
+    - CB-AdES-5.1.4-04
+
+- id: CB-AdES-5.1.4-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.4"
+    page: 14
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The kid content should be a DER-encoded IssuerSerial of RFC 5035
+  spec_text: >-
+    The content of kid header parameter should be the DER-encoded instance of
+    type IssuerSerial type defined in IETF RFC 5035 [10].
+  plain_english: >-
+    The kid byte string should hold the DER encoding of the ASN.1 IssuerSerial
+    structure (issuer GeneralNames and serial number) of the signing
+    certificate. This lets a verifier match kid against a certificate without
+    a separate key registry.
+  common_mistakes:
+    - Using a free text label or a key thumbprint as kid instead of the DER-encoded IssuerSerial.
+  related_controls:
+    - CB-AdES-5.1.4-05
+
+- id: CB-AdES-5.1.4-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.4"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The kid header parameter shall be used only as a hint to identify the signing certificate
+  spec_text: >-
+    The header parameter kid shall be used as a hint that can help to identify
+    the signing certificate if other header parameters referencing or
+    containing the signing certificate are present in the CB-AdES signature.
+  plain_english: >-
+    A verifier can use kid to pick the right certificate faster, but it must
+    bind the signing certificate through x5t, x5ts or x5chain. A match on kid
+    alone does not prove which certificate signed.
+  related_controls:
+    - CB-AdES-5.1.4-02
+
+- id: CB-AdES-5.1.4-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.4"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The kid header parameter shall have the syntax of RFC 9052 clause 3.1
+  spec_text: >-
+    The kid header parameter shall have the syntax specified in IETF RFC 9052
+    [2], clause 3.1.
+  plain_english: >-
+    The value of kid is a CBOR byte string. A text string or an integer kid
+    is not valid.
+  related_controls:
+    - CB-AdES-5.1.4-03
+
+- id: CB-AdES-5.1.4-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.4"
+    page: 14
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In a COSE_Sign, the kid header parameter shall be placed at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign, kid goes into the protected map of the COSE_Signature of
+    the signer that it identifies. The body layer is shared by all signers, so
+    it cannot identify one signing key.
+  related_controls:
+    - CB-AdES-5.1.4-01
+
+# 5.1.5 The x5u (X.509 URL) header parameter
+
+- id: CB-AdES-5.1.5-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.5"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5u header parameter shall be a signed header parameter
+  spec_text: >-
+    The x5u header parameter shall be a signed header parameter that qualifies
+    the signature.
+  plain_english: >-
+    When present, x5u (label 35) goes into the protected headers map. An x5u
+    in the unprotected map or in uHeaders does not satisfy this rule.
+  related_controls:
+    - CB-AdES-5.1.5-05
+
+- id: CB-AdES-5.1.5-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.5"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5u header parameter shall have the semantics of RFC 9360 clause 2
+  spec_text: >-
+    The x5u header parameter shall have the semantics specified in IETF RFC
+    9360 [3], clause 2.
+  plain_english: >-
+    The x5u value is a URI that points to the signing certificate or a bag of
+    certificates. RFC 9360 requires that the retrieval gives integrity
+    protection and server authentication, for example HTTPS.
+  related_controls:
+    - CB-AdES-5.1.5-03
+    - CB-AdES-5.1.5-04
+
+- id: CB-AdES-5.1.5-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.5"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5u header parameter shall be used as a hint to retrieve the certificate
+  spec_text: >-
+    The x5u member shall be used as a hint, as implementations can have
+    alternative ways for retrieving the referenced certificate if it is not
+    found at the referenced place.
+  plain_english: >-
+    A verifier first tries the x5u location, but when the certificate is not
+    there it can get it from another source, such as a local store or the
+    signature itself. An unreachable x5u alone is not a reason to fail the
+    validation.
+  related_controls:
+    - CB-AdES-5.1.5-02
+
+- id: CB-AdES-5.1.5-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.5"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5u header parameter shall have the syntax of RFC 9360 clause 2
+  spec_text: >-
+    The x5u header parameter shall have the syntax specified in IETF RFC 9360
+    [3], clause 2.
+  plain_english: >-
+    The x5u value is a CBOR text string that holds a URI. RFC 9360 does not
+    permit a byte string or an array for x5u.
+  related_controls:
+    - CB-AdES-5.1.5-02
+
+- id: CB-AdES-5.1.5-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.5"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In a COSE_Sign, the x5u header parameter shall be placed at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign, x5u goes into the protected map of the COSE_Signature of
+    the signer whose certificate it points to. The body layer must not carry
+    it.
+  related_controls:
+    - CB-AdES-5.1.5-01
+
+# 5.1.6 The CBOR component for counter signatures
+
+- id: CB-AdES-5.1.6-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.6"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A counter signature component shall be an element of uHeaders
+  spec_text: >-
+    The CBOR component for including one or more counter signatures shall be an
+    element of the uHeaders member of the unprotected headers map (see clause
+    5.3.1 of the present member for the specification of uHeaders member).
+  plain_english: >-
+    Counter signatures are added to the uHeaders array of the countersigned
+    signature, not as a direct member of the unprotected headers map. Their
+    position in the array shows when they were added relative to other unsigned
+    components.
+  common_mistakes:
+    - Adding the RFC 9338 counter signature header parameter (label 11 or 12) directly to the unprotected headers map, as plain COSE does.
+  related_controls:
+    - CB-AdES-5.1.6-02
+    - CB-AdES-5.1.6-03
+
+- id: CB-AdES-5.1.6-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.6"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A counter signature element shall be an RFC 9338 header parameter or a CB-AdES signature
+  spec_text: >-
+    The element of the uHeaders member of the unprotected headers map used for
+    including one or more counter signatures shall be either one of the two
+    header parameters specified in IETF RFC 9338 [6], or a CB-AdES signature
+    as specified in the present document.
+  plain_english: >-
+    The uHeaders element that carries counter signatures uses the RFC 9338
+    Countersignature version 2 or Countersignature0 version 2 header
+    parameter, or a counter signature that is itself a CB-AdES signature. A
+    verifier tells the two apart from the header parameters that the counter
+    signature carries.
+  related_controls:
+    - CB-AdES-5.1.6-01
+    - CB-AdES-5.1.6-03
+
+- id: CB-AdES-5.1.6-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.6"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each counter signature component shall contain one of the two RFC 9338 header parameters
+  spec_text: >-
+    Each CBOR component for incorporating new counter signatures shall contain
+    either one of the two header parameters specified in IETF RFC 9338 [6].
+  plain_english: >-
+    Syntactically, the uHeaders element for counter signatures holds the
+    Countersignature version 2 header parameter (label 11) or the
+    Countersignature0 version 2 header parameter (label 12) of RFC 9338. A
+    CB-AdES counter signature is therefore carried inside one of these two
+    header parameters.
+  related_controls:
+    - CB-AdES-5.1.6-02
+
+- id: CB-AdES-5.1.6-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.6"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each counter signature value shall be computed as in RFC 9338 clause 3.3
+  spec_text: >-
+    The digital signature value of each counter signature shall be computed as
+    specified in clause 3.3 of IETF RFC 9338 [6].
+  plain_english: >-
+    The counter signature signs a Countersign_structure built from the context
+    string, the protected headers and the payload or signature of the target,
+    as RFC 9338 clause 3.3 defines. A verifier must rebuild the same structure
+    to check the counter signature value.
+  common_mistakes:
+    - For a COSE_Sign1 target, not using the context "CounterSignatureV2" with the target signature value in other_fields.
+    - For a COSE_Signature target or a counter signature target, not using the context "CounterSignature" with the target signature value as payload.
+  related_controls:
+    - CB-AdES-5.1.6-05
+    - CB-AdES-5.1.6-06
+
+- id: CB-AdES-5.1.6-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.6"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: A CB-AdES counter signature value shall be computed as in RFC 9338 clause 3.3
+  spec_text: >-
+    If the counter signature is a CB-AdES signature, its digital signature
+    value shall be computed as specified in clause 3.3 of IETF RFC 9338 [6]
+  plain_english: >-
+    A counter signature that is a full CB-AdES signature uses the same
+    Countersign_structure as an RFC 9338 counter signature, not the Sig_structure
+    of RFC 9052. Its own signed header parameters go into the protected headers
+    part of that structure.
+  related_controls:
+    - CB-AdES-5.1.6-04
+    - CB-AdES-5.1.6-06
+
+- id: CB-AdES-5.1.6-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.6"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The context string of a CB-AdES counter signature shall match the structure it uses
+  spec_text: >-
+    If the counter signature is a CB-AdES signature, its digital signature
+    value shall be computed as specified in clause 3.3 of IETF RFC 9338 [6] In
+    these cases the context string shall be selected according to the
+    structure used by the CB-AdES counter signature.
+  plain_english: >-
+    The context string in the Countersign_structure of a CB-AdES counter
+    signature depends on the COSE structures involved, as RFC 9338 clause 3.3
+    lists. A wrong context string gives a signature value that no conformant
+    verifier can check.
+  common_mistakes:
+    - Using "CounterSignature" for a COSE_Sign1 target. This catalogue uses "CounterSignatureV2" with the target signature value in other_fields for that case.
+    - Using "CounterSignatureV2" for a COSE_Signature target or a counter signature target. This catalogue uses "CounterSignature" with the target signature value as payload for those cases.
+  related_controls:
+    - CB-AdES-5.1.6-04
+    - CB-AdES-5.1.6-05
+
+# 5.1.7 The x5t (cert hash) header parameter
+
+- id: CB-AdES-5.1.7-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.7"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5t header parameter shall have the semantics of RFC 9360 clause 2
+  spec_text: >-
+    The x5t header parameter shall have the semantics specified in IETF RFC
+    9360 [3], clause 2.
+  plain_english: >-
+    The x5t value (label 34) is the hash of the DER-encoded signing
+    certificate. A verifier uses it to confirm that the certificate it found is
+    the one that the signer intended.
+  related_controls:
+    - CB-AdES-5.1.7-02
+
+- id: CB-AdES-5.1.7-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.7"
+    page: 15
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5t header parameter shall have the COSE_CertHash syntax of RFC 9360 clause 2
+  spec_text: |-
+    The x5t header parameter shall have the syntax of COSE_CertHash type, specified in IETF RFC 9360 [3], clause 2.
+    COSE_CertHash = [ hashAlg: (int / tstr), hashValue: bstr ]
+  plain_english: >-
+    The x5t value is a two-element array: a hash algorithm identifier (integer
+    or text) and the hash value as a byte string. The hash is computed over the
+    whole DER-encoded certificate.
+  common_mistakes:
+    - Encoding x5t as a bare byte string with only the hash value.
+  related_controls:
+    - CB-AdES-5.1.7-01
+    - CB-AdES-5.1.7-03
+
+- id: CB-AdES-5.1.7-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.7"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5t hashAlg shall be a digest algorithm identifier registered in the IANA COSE Algorithms registry
+  spec_text: >-
+    The value of the hash identifier (first element in the CBOR array -hashAlg)
+    shall be one of the identifiers for digest algorithms registered in IANA
+    COSE Algorithms registry
+    (https://www.iana.org/assignments/cose/cose.xhtml#algorithms), or any
+    future specification that defines new identifiers for digest algorithms.
+  plain_english: >-
+    The first element of x5t identifies a hash algorithm, for example -16 for
+    SHA-256 or -43 for SHA-384. A signature algorithm identifier is not a valid
+    value here.
+  common_mistakes:
+    - Using the signature algorithm identifier (for example -7 for ES256) as hashAlg instead of the digest identifier (-16 for SHA-256).
+  related_controls:
+    - CB-AdES-5.1.7-02
+
+- id: CB-AdES-5.1.7-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.7"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In a COSE_Sign, the x5t header parameter shall be placed at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign, x5t goes into the headers of the COSE_Signature of the
+    signer whose certificate it references. Each signer has its own
+    certificate, so the shared body layer cannot carry it.
+
+# 5.1.8 The x5chain (X.509 chain) header parameter
+
+- id: CB-AdES-5.1.8-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.8"
+    page: 16
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5chain header parameter may be signed or unsigned
+  spec_text: >-
+    The x5chain header parameter may be a signed or unsigned header parameter
+    that qualifies the signature.
+  plain_english: >-
+    The signer can put x5chain (label 33) in the protected headers map or, as
+    an unsigned component, in uHeaders. When it is unsigned, x5t or x5ts in the
+    protected map still binds the signing certificate to the signature.
+  related_controls:
+    - CB-AdES-5.1.8-02
+    - CB-AdES-5.1.8-05
+
+- id: CB-AdES-5.1.8-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.8"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: An unsigned x5chain shall be included within the uHeaders array
+  spec_text: >-
+    If x5chain has not to be signed, it shall be included within the uHeaders
+    CBOR array specified in clause 5.3.1 of the present document.
+  plain_english: >-
+    An x5chain that is not in the protected map must be an element of the
+    uHeaders array. It must not appear as a direct member (label 33) of the
+    unprotected headers map.
+  common_mistakes:
+    - Placing an unsigned x5chain at label 33 of the unprotected headers map, as plain COSE does.
+  related_controls:
+    - CB-AdES-5.1.8-01
+    - CB-AdES-5.1.8-05
+
+- id: CB-AdES-5.1.8-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.8"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5chain header parameter shall have the semantics of RFC 9360 clause 2
+  spec_text: >-
+    The x5chain header parameter shall have the semantics specified in IETF
+    RFC 9360 [3], clause 2.
+  plain_english: >-
+    The x5chain value holds the signing certificate, optionally followed by
+    the rest of its certification path. RFC 9360 requires the signing
+    certificate first, and each next certificate certifies the one before it.
+  common_mistakes:
+    - Putting the root or an intermediate certificate first instead of the signing certificate.
+  related_controls:
+    - CB-AdES-5.1.8-04
+
+- id: CB-AdES-5.1.8-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.8"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The x5chain header parameter shall have the COSE_X509 syntax of RFC 9360 clause 2
+  spec_text: |-
+    The x5chain header parameter shall have the syntax of COSE_X509 type specified in IETF RFC 9360 [3], clause 2.
+    COSE_X509 = bstr / [ 2*certs: bstr ]
+  plain_english: >-
+    The x5chain value is one byte string with a DER certificate, or an array
+    of two or more such byte strings. An array with one certificate is not
+    valid; a single certificate is a bare byte string.
+  common_mistakes:
+    - Encoding a single certificate as a one-element array.
+  related_controls:
+    - CB-AdES-5.1.8-03
+
+- id: CB-AdES-5.1.8-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.8"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: An unsigned x5chain shall be placed within the uHeaders array of the unprotected header
+  spec_text: >-
+    If the x5chain is unsigned, it shall be placed within the uHeaders CBOR
+    array (and therefore within the unprotected header).
+  plain_english: >-
+    This repeats, in the syntax part of the clause, that an unsigned x5chain
+    is an element of uHeaders. A verifier looks for it there when the
+    protected map does not hold it.
+  related_controls:
+    - CB-AdES-5.1.8-02
+
+- id: CB-AdES-5.1.8-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.8"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In a COSE_Sign, the x5chain header parameter shall be placed in the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed in the signer layer.
+  plain_english: >-
+    In a COSE_Sign, x5chain goes into the protected map or the uHeaders of the
+    COSE_Signature of its signer. The body layer must not carry it.
+  related_controls:
+    - CB-AdES-5.1.8-01
+
+# 5.1.9 The iat (issued at) header parameter
+
+- id: CB-AdES-5.1.9-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.9"
+    page: 16
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The iat header parameter may be signed or unsigned
+  spec_text: >-
+    The iat header parameter may be a signed or unsigned header parameter that
+    qualifies the signature.
+  plain_english: >-
+    This sentence allows iat in either the protected or the unprotected part
+    of the signature. Note that clause 5.1.9 also requires iat to be carried in
+    the CWT Claims header parameter as a signed header parameter.
+  related_controls:
+    - CB-AdES-5.1.9-07
+
+- id: CB-AdES-5.1.9-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.9"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The iat header parameter shall have the semantics of RFC 8392 clause 3.1.6
+  spec_text: >-
+    The iat header parameter shall have the semantics specified in clause 3.1.6
+    of IETF RFC 8392 [18].
+  plain_english: >-
+    The iat claim (claim key 6) is the time at which the token, here the
+    signature, was issued. It is a claim by the signer, not a trusted time
+    from a time-stamping authority.
+  related_controls:
+    - CB-AdES-5.1.9-03
+
+- id: CB-AdES-5.1.9-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.9"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The iat value shall be the time at which the signer claims to have signed
+  spec_text: >-
+    The iat header parameter's value shall specify the time at which the
+    signer claims to have performed the signing process.
+  plain_english: >-
+    The signer sets iat to its own claimed signing time. A verifier can show
+    this time but must not treat it as proof of existence, which needs a
+    time-stamp.
+  related_controls:
+    - CB-AdES-5.1.9-02
+
+- id: CB-AdES-5.1.9-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.9"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The iat header parameter shall have the syntax of RFC 8392 clause 3.1.6
+  spec_text: >-
+    The syntax of the iat header parameter shall be as specified in IETF RFC
+    8932 [18], clause 3.1.6.
+  plain_english: >-
+    The spec text says RFC 8932, but reference [18] and clause 3.1.6 are RFC
+    8392 (CBOR Web Token), so the iat syntax of RFC 8392 applies. That syntax
+    is a NumericDate value.
+  related_controls:
+    - CB-AdES-5.1.9-05
+
+- id: CB-AdES-5.1.9-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.9"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The iat value shall be a NumericDate
+  spec_text: >-
+    Its value shall be an instance of NumericDate, which is specified in IETF
+    RFC 8932 [18], clause 2.
+  plain_english: >-
+    The iat value is a number of seconds since 1970-01-01T00:00:00Z UTC,
+    encoded as an integer or a floating-point number without a CBOR tag 1. A
+    text date or a tagged date is not valid.
+  common_mistakes:
+    - Encoding iat as a text string date or with CBOR tag 1, or in milliseconds.
+  related_controls:
+    - CB-AdES-5.1.9-04
+
+- id: CB-AdES-5.1.9-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.9"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: The iat header parameter shall be incorporated within the CWT claim of RFC 9597
+  spec_text: >-
+    The iat header parameter shall be incorporated to CB-AdES signature within
+    the CWT claim specified in IETF RFC 9597 [16].
+  plain_english: >-
+    The signer puts iat (claim key 6) inside the CWT Claims header parameter
+    (label 15) of RFC 9597, not as a header parameter of its own. A verifier
+    therefore reads the claimed signing time from that map.
+  common_mistakes:
+    - Adding iat as a top-level header parameter instead of inside the CWT Claims map (label 15).
+  related_controls:
+    - CB-AdES-5.1.9-07
+
+- id: CB-AdES-5.1.9-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.9"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: The CWT claim that carries iat shall be a signed header parameter
+  spec_text: >-
+    This CWT claim shall be incorporated to the CB-AdES signature as a signed
+    header parameter as specified in IETF RFC 9597 [16].
+  plain_english: >-
+    The CWT Claims header parameter (label 15) that holds iat goes into the
+    protected headers map. The claimed signing time is thus covered by the
+    signature.
+  common_mistakes:
+    - Putting the CWT Claims map with iat in uHeaders, which leaves the claimed signing time unsigned.
+  related_controls:
+    - CB-AdES-5.1.9-01
+    - CB-AdES-5.1.9-06
+
+- id: CB-AdES-5.1.9-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.9"
+    page: 16
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In a COSE_Sign, the iat header parameter shall be placed at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign, the CWT Claims header parameter that carries iat goes into
+    the protected map of the COSE_Signature of the signer. Each signer thus
+    states its own signing time.
+  related_controls:
+    - CB-AdES-5.1.9-07
+
+# 5.1.10 The crit (critical) header parameter
+
+- id: CB-AdES-5.1.10-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.10"
+    page: 17
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The crit header parameter shall be a signed header parameter
+  spec_text: >-
+    The crit header parameter shall be a signed header parameter that
+    qualifies the signature.
+  plain_english: >-
+    When present, crit (label 2) goes into the protected headers map, as RFC
+    9052 also requires. A crit in the unprotected map or in uHeaders is not
+    valid.
+  related_controls:
+    - CB-AdES-5.1.10-05
+
+- id: CB-AdES-5.1.10-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.10"
+    page: 17
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The crit header parameter shall have the semantics of RFC 9052 clause 3.1
+  spec_text: >-
+    The crit header parameter shall have the semantics specified in IETF RFC
+    9052 [2], clause 3.1.
+  plain_english: >-
+    The crit value lists the labels of header parameters that a recipient must
+    understand and process. A verifier that does not support a listed label
+    must reject the signature.
+  related_controls:
+    - CB-AdES-5.1.10-03
+    - CB-AdES-5.1.10-04
+
+- id: CB-AdES-5.1.10-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.10"
+    page: 17
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: The crit header parameter shall have the syntax of RFC 9052 clause 3.1
+  spec_text: >-
+    The crit header parameter shall have the syntax specified in IETF RFC 9052
+    [2], clause 3.1.
+  plain_english: >-
+    The crit value is a non-empty array of integer or text labels. Each listed
+    label must also be present in the protected headers map.
+  common_mistakes:
+    - An empty crit array, or a crit entry for a label that is not in the protected headers map.
+  related_controls:
+    - CB-AdES-5.1.10-02
+
+- id: CB-AdES-5.1.10-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.10"
+    page: 17
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: When sigD is present, crit shall be present and list the sigD label
+  spec_text: >-
+    If the CB-AdES signature includes the sigD header parameter, the crit
+    header parameter shall also be present and the label assigned to the sigD
+    header parameter shall be one of its CBOR array elements.
+  plain_english: >-
+    A signature with sigD (label 267) in its protected map must also have crit
+    with 267 among its elements. A verifier that does not understand sigD then
+    rejects the signature instead of verifying it against the wrong data.
+  common_mistakes:
+    - Including sigD without crit, or with a crit array that does not list 267.
+  related_controls:
+    - CB-AdES-5.1.10-02
+
+- id: CB-AdES-5.1.10-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.1.10"
+    page: 17
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In a COSE_Sign, the crit header parameter shall be placed at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign, crit goes into the protected map of the COSE_Signature of
+    the signer. It lists the critical labels of that signer layer, such as
+    sigD.
+  related_controls:
+    - CB-AdES-5.1.10-01

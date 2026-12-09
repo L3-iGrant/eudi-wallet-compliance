@@ -10,15 +10,25 @@ import { loadModulesSync } from '@iwc/controls/sync';
 import type { ModuleMetadata } from '@iwc/controls';
 
 const ScopeSchema = z.object({
-  module: z.literal('eaa-conformance'),
+  module: z.enum(['eaa-conformance', 'cb-ades']),
   role: z
-    .array(z.enum(['issuer', 'verifier']))
+    .array(z.enum(['issuer', 'verifier', 'signer']))
     .min(1, { message: 'Pick at least one role.' }),
   profile: z
-    .array(z.enum(['sd-jwt-vc', 'mdoc']))
+    .array(z.enum(['sd-jwt-vc', 'mdoc', 'cb-ades']))
     .min(1, { message: 'Pick at least one profile.' }),
   tier: z.enum(['ordinary', 'qeaa', 'pub-eaa']),
 });
+
+/** Modules the Self-Assessment can run, and the scope each one starts with. */
+const RUNNABLE_DEFAULTS = {
+  'eaa-conformance': { role: ['issuer'], profile: ['sd-jwt-vc'], tier: 'ordinary' },
+  'cb-ades': { role: ['signer'], profile: ['cb-ades'], tier: 'ordinary' },
+} as const satisfies Record<ScopeForm['module'], Omit<ScopeForm, 'module'>>;
+
+function isRunnable(id: string | null): id is ScopeForm['module'] {
+  return id !== null && id in RUNNABLE_DEFAULTS;
+}
 
 type ScopeForm = z.infer<typeof ScopeSchema>;
 
@@ -31,21 +41,27 @@ const STATUS_LABEL: Record<string, string> = {
 export default function ScopePicker() {
   const router = useRouter();
   const allModules = loadModulesSync();
-  const otherModules = allModules.filter((m) => m.id !== 'eaa-conformance');
   const {
     register,
     handleSubmit,
     control,
+    reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<ScopeForm>({
     resolver: zodResolver(ScopeSchema),
-    defaultValues: {
-      module: 'eaa-conformance',
-      role: ['issuer'],
-      profile: ['sd-jwt-vc'],
-      tier: 'ordinary',
-    },
+    defaultValues: { module: 'eaa-conformance', ...RUNNABLE_DEFAULTS['eaa-conformance'] },
   });
+  const moduleId = watch('module');
+  const selectModule = (id: ScopeForm['module']) =>
+    reset({ module: id, ...structuredClone(RUNNABLE_DEFAULTS[id]) } as ScopeForm);
+
+  // A module page links here with ?module=<id>; preselect it.
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('module');
+    if (isRunnable(requested)) selectModule(requested);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onSubmit = (data: ScopeForm) => {
     const params = new URLSearchParams();
@@ -76,7 +92,9 @@ export default function ScopePicker() {
             render={({ field }) => (
               <ModuleSelect
                 value={field.value}
-                onChange={field.onChange}
+                onChange={(id) => {
+                  if (isRunnable(id)) selectModule(id);
+                }}
                 modules={allModules}
               />
             )}
@@ -84,11 +102,21 @@ export default function ScopePicker() {
         </Fieldset>
 
         <Fieldset legend="Role" error={errors.role?.message}>
-          <CheckboxRow
-            label="Issuer"
-            value="issuer"
-            {...register('role')}
-          />
+          {moduleId === 'cb-ades' ? (
+            <CheckboxRow
+              key="signer"
+              label="Signer"
+              value="signer"
+              {...register('role')}
+            />
+          ) : (
+            <CheckboxRow
+              key="issuer"
+              label="Issuer"
+              value="issuer"
+              {...register('role')}
+            />
+          )}
           <CheckboxRow
             label="Verifier"
             value="verifier"
@@ -96,26 +124,30 @@ export default function ScopePicker() {
           />
         </Fieldset>
 
-        <Fieldset legend="Profile" error={errors.profile?.message}>
-          <CheckboxRow
-            label="SD-JWT VC"
-            value="sd-jwt-vc"
-            {...register('profile')}
-          />
-          <CheckboxRow
-            label="ISO mdoc"
-            value="mdoc"
-            {...register('profile')}
-          />
-        </Fieldset>
+        {moduleId !== 'cb-ades' && (
+          <>
+            <Fieldset legend="Profile" error={errors.profile?.message}>
+              <CheckboxRow
+                label="SD-JWT VC"
+                value="sd-jwt-vc"
+                {...register('profile')}
+              />
+              <CheckboxRow
+                label="ISO mdoc"
+                value="mdoc"
+                {...register('profile')}
+              />
+            </Fieldset>
 
-        <Fieldset legend="Tier">
-          <SelectField {...register('tier')} ariaLabel="Tier">
-            <option value="ordinary">Ordinary EAA</option>
-            <option value="qeaa">QEAA</option>
-            <option value="pub-eaa">PuB-EAA</option>
-          </SelectField>
-        </Fieldset>
+            <Fieldset legend="Tier">
+              <SelectField {...register('tier')} ariaLabel="Tier">
+                <option value="ordinary">Ordinary EAA</option>
+                <option value="qeaa">QEAA</option>
+                <option value="pub-eaa">PuB-EAA</option>
+              </SelectField>
+            </Fieldset>
+          </>
+        )}
 
         <div className="flex items-center justify-between border-t border-zinc-200 pt-6 dark:border-zinc-800">
           <Link

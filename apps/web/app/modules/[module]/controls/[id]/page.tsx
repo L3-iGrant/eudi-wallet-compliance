@@ -27,9 +27,7 @@ import { HoverTooltip } from '../../../../_components/HoverTooltip';
  * this single rule's verdict.
  */
 function buildAssessmentLink(control: Control): string {
-  const concreteProfile = control.profile.find(
-    (p) => p === 'sd-jwt-vc' || p === 'mdoc',
-  );
+  const concreteProfile = control.profile[0];
   const concreteRole = control.role.find((r) => r !== 'all');
   const tierMap: Record<string, string> = {
     'ordinary-eaa': 'ordinary',
@@ -77,6 +75,7 @@ const APPLIES_TO_LABEL: Record<string, string> = {
 const PROFILE_LABEL: Record<string, string> = {
   'sd-jwt-vc': 'SD-JWT VC',
   mdoc: 'mdoc',
+  'cb-ades': 'CB-AdES',
 };
 
 const ROLE_LABEL: Record<string, string> = {
@@ -85,6 +84,7 @@ const ROLE_LABEL: Record<string, string> = {
   wallet: 'Wallet',
   rp: 'Relying Party',
   qtsp: 'QTSP',
+  signer: 'Signer',
   all: 'All roles',
 };
 
@@ -113,6 +113,10 @@ const EVIDENCE_LABEL: Record<string, { name: string; description: string }> = {
     name: 'Trust list',
     description: 'The ETSI trust list publication that lists the issuer.',
   },
+  'cb-ades-signature': {
+    name: 'CB-AdES signature',
+    description: 'The CB-AdES signature (a COSE_Sign1 or COSE_Sign, CBOR-encoded), with its signed and unsigned header parameters.',
+  },
 };
 
 const MODULE_LABEL: Record<string, string> = {
@@ -123,6 +127,7 @@ const MODULE_LABEL: Record<string, string> = {
   oid4vp: 'OpenID for Verifiable Presentations',
   qtsp: 'QTSP Operations',
   'trust-list': 'Trust List Publication',
+  'cb-ades': 'CB-AdES Signatures',
 };
 
 export async function generateStaticParams() {
@@ -297,7 +302,8 @@ export default async function ControlPage({ params }: PageProps) {
           <li>
             <RequirementLevelBadge level={control.requirement_level} />
           </li>
-          {control.applies_to.map((tier) => (
+          {/* CB-AdES has no EAA tiers, so its controls show no tier badge. */}
+          {control.module !== 'cb-ades' && control.applies_to.map((tier) => (
             <li key={`tier-${tier}`}>
               <FacetBadge>{APPLIES_TO_LABEL[tier] ?? tier}</FacetBadge>
             </li>
@@ -429,15 +435,19 @@ export default async function ControlPage({ params }: PageProps) {
                 <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-500">
                   Pre-selected scope:{' '}
                   <span className="font-mono text-zinc-700 dark:text-zinc-300">
-                    {control.profile.find((p) => p === 'sd-jwt-vc' || p === 'mdoc') ??
-                      'sd-jwt-vc'}{' '}
+                    {control.profile[0] ?? 'sd-jwt-vc'}{' '}
                     ·{' '}
-                    {control.role.find((r) => r !== 'all') ?? 'issuer'} ·{' '}
-                    {control.applies_to.find((t) => t !== 'all') ?? 'ordinary-eaa'}
+                    {control.role.find((r) => r !== 'all') ?? 'issuer'}
+                    {control.module !== 'cb-ades' && (
+                      <>
+                        {' '}·{' '}
+                        {control.applies_to.find((t) => t !== 'all') ?? 'ordinary-eaa'}
+                      </>
+                    )}
                   </span>
                 </p>
                 <HoverTooltip
-                  label="Opens the Self-Assessment upload page with the scope above pre-filled. Paste your EAA, run the full assessment, and find this control's verdict in the report. You can change scope on the upload page."
+                  label={`Opens the Self-Assessment upload page with the scope above pre-filled. Paste your ${control.module === 'cb-ades' ? 'CB-AdES signature' : 'EAA'}, run the full assessment, and find this control's verdict in the report. You can change scope on the upload page.`}
                   side="bottom"
                   className="mt-4 w-full"
                 >

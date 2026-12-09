@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { loadAllControls, loadModules, type AppliesTo } from '@iwc/controls';
 import { ControlsTable } from '../../_components/ControlsTable';
 import { ChevronRight } from '../../../../_components/ChevronRight';
+import { moduleHasTier } from '../../../../../lib/facets';
 
 const TIER_SLUGS = ['ordinary', 'qeaa', 'pub-eaa'] as const;
 type TierSlug = (typeof TIER_SLUGS)[number];
@@ -40,8 +41,12 @@ interface PageProps {
 export async function generateStaticParams() {
   const modules = await loadModules();
   const shipped = modules.filter((m) => m.status === 'shipped');
+  const controls = await loadAllControls();
   return shipped.flatMap((m) =>
-    TIER_SLUGS.map((t) => ({ module: m.id, tier: t })),
+    TIER_SLUGS.filter((t) => moduleHasTier(controls, m.id, t)).map((t) => ({
+      module: m.id,
+      tier: t,
+    })),
   );
 }
 

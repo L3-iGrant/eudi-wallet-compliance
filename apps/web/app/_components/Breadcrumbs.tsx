@@ -47,11 +47,13 @@ const MODULE_LABELS: Record<string, string> = {
   oid4vp: 'OpenID for Verifiable Presentations',
   qtsp: 'QTSP Operations',
   'trust-list': 'Trust List Publication',
+  'cb-ades': 'CB-AdES Signatures',
 };
 
 const PROFILE_LABELS: Record<string, string> = {
   'sd-jwt-vc': 'SD-JWT VC',
   mdoc: 'mdoc',
+  'cb-ades': 'CB-AdES',
   abstract: 'Abstract',
 };
 
@@ -61,6 +63,7 @@ const ROLE_LABELS: Record<string, string> = {
   wallet: 'Wallet',
   rp: 'Relying Party',
   qtsp: 'QTSP',
+  signer: 'Signer',
   all: 'All Roles',
 };
 

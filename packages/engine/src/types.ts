@@ -1,7 +1,8 @@
 export interface AssessmentScope {
   module: string;
-  profile: ('sd-jwt-vc' | 'mdoc')[];
-  role: ('issuer' | 'verifier')[];
+  profile: ('sd-jwt-vc' | 'mdoc' | 'cb-ades')[];
+  role: ('issuer' | 'verifier' | 'signer')[];
+  /** EAA tier. CB-AdES has no tiers; its scopes carry 'ordinary'. */
   tier: 'ordinary' | 'qeaa' | 'pub-eaa';
 }
 
@@ -22,6 +23,20 @@ export interface Evidence {
   issuerCert?: string;
   statusListUrl?: string;
   typeMetadata?: object;
+  /** The result of the CB-AdES validation service for eaaPayload. */
+  cbAdesValidation?: CbAdesValidation;
+}
+
+/** The response of the CB-AdES validation service (services/cb-ades). */
+export interface CbAdesValidation {
+  /** ETSI EN 319 102-1 indication. */
+  indication: 'VALID' | 'INVALID' | 'INDETERMINATE';
+  subindications: string[];
+  notes: string[];
+  level: string | null;
+  signers: number;
+  controls: { id: string; status: 'pass' | 'fail' | 'na'; note: string }[];
+  tool: string;
 }
 
 export type VerdictStatus = 'pass' | 'fail' | 'warn' | 'na';
@@ -79,4 +94,6 @@ export interface AssessmentResult {
   gapAnalysis: GapAnalysis;
   /** ISO 8601 timestamp at which the assessment was run. */
   createdAt: string;
+  /** CB-AdES only: the validation result of the signature as a whole. */
+  validation?: Omit<CbAdesValidation, 'controls'>;
 }

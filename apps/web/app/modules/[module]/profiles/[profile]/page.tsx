@@ -4,8 +4,9 @@ import { notFound } from 'next/navigation';
 import { loadAllControls, loadModules, type Profile } from '@iwc/controls';
 import { ControlsTable, PROFILE_LABEL } from '../../_components/ControlsTable';
 import { ChevronRight } from '../../../../_components/ChevronRight';
+import { moduleHasProfile } from '../../../../../lib/facets';
 
-const PROFILES = ['sd-jwt-vc', 'mdoc'] as const;
+const PROFILES = ['sd-jwt-vc', 'mdoc', 'cb-ades'] as const;
 type ProfileSlug = (typeof PROFILES)[number];
 
 function isProfileSlug(s: string): s is ProfileSlug {
@@ -19,8 +20,12 @@ interface PageProps {
 export async function generateStaticParams() {
   const modules = await loadModules();
   const shipped = modules.filter((m) => m.status === 'shipped');
+  const controls = await loadAllControls();
   return shipped.flatMap((m) =>
-    PROFILES.map((p) => ({ module: m.id, profile: p })),
+    PROFILES.filter((p) => moduleHasProfile(controls, m.id, p)).map((p) => ({
+      module: m.id,
+      profile: p,
+    })),
   );
 }
 

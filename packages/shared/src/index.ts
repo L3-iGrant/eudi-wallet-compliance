@@ -5,6 +5,7 @@ import {
   type MobileSecurityObject,
   type ParsedMdoc,
 } from './mdoc';
+import { parseCbAdes, type ParsedCbAdes } from './cb-ades';
 
 export {
   parseSdJwtVc,
@@ -19,6 +20,8 @@ export {
   type ParsedMdoc,
 } from './mdoc';
 
+export * from './cb-ades';
+
 /**
  * Tagged-union representation of a successfully-parsed EAA payload.
  *
@@ -30,7 +33,8 @@ export {
  */
 export type ParsedEvidence =
   | { kind: 'sd-jwt-vc'; parsed: ParsedSdJwtVc }
-  | { kind: 'mdoc'; parsed: ParsedMdoc };
+  | { kind: 'mdoc'; parsed: ParsedMdoc }
+  | { kind: 'cb-ades'; parsed: ParsedCbAdes };
 
 function looksLikeSdJwtCompact(s: string): boolean {
   // Compact SD-JWT VC: <header>.<payload>.<signature>[~disclosure...][~kbjwt]
@@ -43,8 +47,8 @@ function looksLikeSdJwtCompact(s: string): boolean {
 
 /**
  * Sniff the input format and parse accordingly. Throws ParseError when
- * the input is neither an SD-JWT VC compact serialisation nor a
- * recognisable mdoc CBOR (hex or base64-encoded).
+ * the input is neither an SD-JWT VC compact serialisation, a recognisable
+ * mdoc CBOR, nor a CB-AdES COSE signature (hex or base64-encoded).
  */
 export function parseEvidence(input: string): ParsedEvidence {
   if (typeof input !== 'string') {
@@ -60,8 +64,13 @@ export function parseEvidence(input: string): ParsedEvidence {
   try {
     return { kind: 'mdoc', parsed: parseMdoc(trimmed) };
   } catch {
+    // Not an mdoc IssuerSigned map; a CB-AdES signature is a COSE array.
+  }
+  try {
+    return { kind: 'cb-ades', parsed: parseCbAdes(trimmed) };
+  } catch {
     throw new ParseError(
-      'Input is neither SD-JWT VC compact serialisation nor mdoc CBOR (hex or base64)',
+      'Input is neither SD-JWT VC compact serialisation, mdoc CBOR, nor a CB-AdES signature (hex or base64)',
     );
   }
 }
