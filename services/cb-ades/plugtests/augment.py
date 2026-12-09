@@ -20,8 +20,7 @@ from pathlib import Path
 from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding
 
-import cb_ades
-from cb_ades import CbAdesSignature, ValidationData, labels
+from cb_ades import CbAdesSignature, ValidationData, labels, verify
 from cb_ades.pki import _certificate, _trust_anchor
 from plugtests.generate import add_lta, add_t
 from plugtests.material import DATA, HERE, test_pki_material
@@ -66,7 +65,7 @@ def collected_validation_data(
     from pyhanko.sign.validation.status import TimestampSignatureStatus
     from pyhanko_certvalidator import CertificateValidator, ValidationContext
 
-    result = cb_ades.verify(signature.encode())
+    result = verify(signature.encode())
     present = {c.public_bytes(Encoding.DER) for c in signature.certificates}
     crls, ocsps = set(), set()
     for header in signature.unsigned_of(labels.VAL_DATA):
@@ -175,7 +174,7 @@ def offline_problem(data: bytes, verifier) -> str | None:
     from cb_ades.pki import validate_pki_sync
 
     try:
-        result = cb_ades.verify(data, resolve=verifier.resolve)
+        result = verify(data, resolve=verifier.resolve)
         validate_pki_sync(
             result,
             verifier.roots,
@@ -226,7 +225,7 @@ def main(argv=None) -> int:
                 data = augment(
                     material, path.read_bytes(), steps, pool, verifier.roots
                 )
-                result = cb_ades.verify(data, resolve=verifier.resolve)
+                result = verify(data, resolve=verifier.resolve)
                 if result.level != level:
                     raise ValueError(f"level {result.level}, expected {level}")
                 if level != "B-T" and (

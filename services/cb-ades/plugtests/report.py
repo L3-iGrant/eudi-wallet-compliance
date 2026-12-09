@@ -22,8 +22,7 @@ from xml.sax.saxutils import escape
 import cbor2
 from cryptography import x509
 
-import cb_ades
-from cb_ades import CbAdesSignature, algorithms, labels
+from cb_ades import CbAdesSignature, algorithms, cose, labels, verify
 from cb_ades.errors import (
     ConformanceError,
     FormatError,
@@ -121,13 +120,11 @@ class Verifier:
 
     def verdict(self, data: bytes) -> Verdict:
         try:
-            message = cb_ades.cose.decode(data)
+            message = cose.decode(data)
         except Exception as error:
             return Verdict("INVALID", ["FORMAT_FAILURE"], [f"REASON: {error}"])
         signers = (
-            len(message.signatures)
-            if isinstance(message, cb_ades.cose.CoseSign)
-            else 1
+            len(message.signatures) if isinstance(message, cose.CoseSign) else 1
         )
         verdicts = [
             self.signer_verdict(data, index) for index in range(signers)
@@ -147,7 +144,7 @@ class Verifier:
     def signer_verdict(self, data: bytes, index: int) -> Verdict:
         notes: list[str] = []
         try:
-            result = cb_ades.verify(
+            result = verify(
                 data,
                 signer=index,
                 resolve=self.resolve,
@@ -163,7 +160,7 @@ class Verifier:
                     )
                 notes.append(note)
                 try:
-                    result = cb_ades.verify(
+                    result = verify(
                         stripped, signer=index, resolve=self.resolve
                     )
                 except Exception as again:

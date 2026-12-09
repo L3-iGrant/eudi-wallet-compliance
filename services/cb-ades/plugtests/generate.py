@@ -16,7 +16,6 @@ from typing import Callable
 
 from cryptography.hazmat.primitives.serialization import Encoding
 
-import cb_ades
 from cb_ades import (
     AttributeItem,
     CbAdesSignature,
@@ -34,10 +33,12 @@ from cb_ades import (
     TimestampContainer,
     ValidationData,
     algorithms,
+    cose,
     countersign,
     issuer_serial,
     labels,
     sign,
+    verify,
 )
 from cb_ades.timestamps import Rfc3161Token, payload_timestamp_input
 from cb_ades.unsigned import SignaturePolicyStore
@@ -466,15 +467,13 @@ EXPECTED_LEVEL = {"B": "B-B", "T": "B-T", "LT": "B-LT", "LTA": "B-LTA"}
 
 
 def check(name: str, data: bytes, m: Material) -> str:
-    result = cb_ades.verify(data, resolve=m.resolve)
+    result = verify(data, resolve=m.resolve)
     level = EXPECTED_LEVEL[name.split("-")[2]]
     if result.level != level:
         raise AssertionError(f"level {result.level}, expected {level}")
-    signers = (
-        2 if isinstance(result.signature.message, cb_ades.cose.CoseSign) else 1
-    )
+    signers = 2 if isinstance(result.signature.message, cose.CoseSign) else 1
     for index in range(1, signers):
-        other = cb_ades.verify(data, signer=index, resolve=m.resolve)
+        other = verify(data, signer=index, resolve=m.resolve)
         if other.level != level:
             raise AssertionError(f"signer {index}: level {other.level}")
     return result.level
