@@ -4,6 +4,7 @@ import type {
   AssessmentResult,
   AssessmentScope,
   AssessmentSummary,
+  CbAdesValidation,
   Evidence,
   GapAnalysis,
   Verdict,
@@ -36,8 +37,16 @@ function summarise(verdicts: Verdict[]): AssessmentSummary {
   return summary;
 }
 
+function withoutControls(
+  validation: CbAdesValidation,
+): Omit<CbAdesValidation, 'controls'> {
+  const { controls: _controls, ...summary } = validation;
+  return summary;
+}
+
 function listEvidenceRefs(evidence: Evidence): string[] {
   return Object.entries(evidence)
+    .filter(([key]) => key !== 'cbAdesValidation')
     .filter(([, value]) => value !== undefined && value !== null)
     .map(([key]) => key);
 }
@@ -56,20 +65,25 @@ type PayloadOutcome =
 function payloadOutcomeVerdict(
   controlId: string,
   outcome: Exclude<PayloadOutcome, { state: 'parsed' }>,
+  scope: AssessmentScope,
 ): Verdict {
+  const [name, ref] =
+    scope.module === 'cb-ades'
+      ? ['CB-AdES signature', 'cb-ades-signature']
+      : ['EAA payload', 'eaa-payload'];
   if (outcome.state === 'absent') {
     return {
       controlId,
       status: 'na',
       evidenceRef: '',
-      notes: 'No EAA payload supplied.',
+      notes: `No ${name} supplied.`,
     };
   }
   return {
     controlId,
     status: 'fail',
-    evidenceRef: 'eaa-payload',
-    notes: `EAA payload could not be parsed: ${outcome.message}`,
+    evidenceRef: ref,
+    notes: `${name} could not be parsed: ${outcome.message}`,
   };
 }
 
@@ -98,7 +112,7 @@ async function runVerdicts(
         };
       }
       if (payload.state !== 'parsed') {
-        return payloadOutcomeVerdict(c.id, payload);
+        return payloadOutcomeVerdict(c.id, payload, scope);
       }
       return check(payload.parsed, scope, extras);
     }),
@@ -126,6 +140,7 @@ function evidenceExtras(evidence: Evidence): CheckExtras {
     issuerCert: evidence.issuerCert,
     statusListUrl: evidence.statusListUrl,
     typeMetadata: evidence.typeMetadata,
+    cbAdesValidation: evidence.cbAdesValidation,
   };
 }
 
@@ -205,6 +220,9 @@ export async function runAssessment(
     summary: summarise(verdicts),
     gapAnalysis,
     createdAt: new Date().toISOString(),
+    ...(evidence.cbAdesValidation && {
+      validation: withoutControls(evidence.cbAdesValidation),
+    }),
   };
 }
 

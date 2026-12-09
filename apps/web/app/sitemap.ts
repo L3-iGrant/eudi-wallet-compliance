@@ -11,10 +11,11 @@ import {
 } from '@iwc/controls';
 import { controlIdToSlug } from '@iwc/shared';
 import { absoluteUrl } from '@/lib/site';
+import { moduleHasProfile, moduleHasTier } from '@/lib/facets';
 import { DOCS_PAGES } from '@/app/eudi-wallet-compliance/docs/_pages';
 
-const PROFILES = ['sd-jwt-vc', 'mdoc'] as const;
-const ROLES = ['issuer', 'verifier', 'wallet', 'rp', 'qtsp', 'all'] as const;
+const PROFILES = ['sd-jwt-vc', 'mdoc', 'cb-ades'] as const;
+const ROLES = ['issuer', 'verifier', 'wallet', 'rp', 'qtsp', 'signer', 'all'] as const;
 const TIER_SLUGS = ['ordinary', 'qeaa', 'pub-eaa'] as const;
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -139,6 +140,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
     });
     for (const p of PROFILES) {
+      if (!moduleHasProfile(controls, m.id, p)) continue;
       entries.push({
         path: `/modules/${m.id}/profiles/${p}/`,
         priority: 0.6,
@@ -153,6 +155,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
     for (const t of TIER_SLUGS) {
+      if (!moduleHasTier(controls, m.id, t)) continue;
       entries.push({
         path: `/modules/${m.id}/tiers/${t}/`,
         priority: 0.6,

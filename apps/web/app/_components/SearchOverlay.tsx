@@ -32,12 +32,13 @@ const FILTER_OPTIONS: FilterOption[] = [
 
 const MODULE_LABEL: Record<string, string> = {
   'eaa-conformance': 'EAA Conformance',
+  'cb-ades': 'CB-AdES Signatures',
 };
 
 function clauseSectionLabel(controlId: string | undefined): string {
   // Group by top-level clause: EAA-5.2.10.1-04 → "Clause 5.2", QEAA-5.6.2-01 → "Clause 5.6"
   if (!controlId) return 'Other';
-  const m = controlId.match(/-(\d+\.\d+)/);
+  const m = controlId.match(/-(\d+\.\d+)/) ?? controlId.match(/-([A-Z]\.\d+)/);
   return m ? `Clause ${m[1]}` : 'Other';
 }
 

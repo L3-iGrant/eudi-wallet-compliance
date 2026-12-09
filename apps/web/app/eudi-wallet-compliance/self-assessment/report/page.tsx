@@ -27,13 +27,17 @@ interface VerdictGroup {
  * "5.6". Anything we cannot parse is bucketed under "Other".
  */
 function clauseOf(controlId: string): string {
-  const match = controlId.match(/-(\d+\.\d+)/);
+  // Annex clauses (CB-AdES-A.1.1-01) group under their annex, e.g. "A.1".
+  const match = controlId.match(/-(\d+\.\d+)/) ?? controlId.match(/-([A-Z]\.\d+)/);
   return match ? match[1] : 'Other';
 }
 
 function compareClause(a: string, b: string): number {
   if (a === 'Other') return 1;
   if (b === 'Other') return -1;
+  const annexA = /^[A-Z]/.test(a);
+  if (annexA !== /^[A-Z]/.test(b)) return annexA ? 1 : -1;
+  if (annexA) return a.localeCompare(b);
   const [a1 = 0, a2 = 0] = a.split('.').map(Number);
   const [b1 = 0, b2 = 0] = b.split('.').map(Number);
   return a1 !== b1 ? a1 - b1 : a2 - b2;
@@ -287,6 +291,8 @@ function ReportInner() {
         </p>
       )}
 
+      {report.validation && <ValidationSection validation={report.validation} />}
+
       {focusedControlId !== null && (
         <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50/60 p-4 dark:border-blue-900 dark:bg-blue-950/30">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -427,7 +433,9 @@ function ReportInner() {
         </div>
       </section>
 
-      <GapAnalysisSection report={report} moduleByControlId={moduleByControlId} />
+      {report.scope.module !== 'cb-ades' && (
+        <GapAnalysisSection report={report} moduleByControlId={moduleByControlId} />
+      )}
 
       <DownloadSection
         report={report}
@@ -458,6 +466,45 @@ interface TierGap {
   canBe: boolean;
   missing: string[];
   additionallyRequired: string[];
+}
+
+const INDICATION_STYLE: Record<string, string> = {
+  VALID: 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200',
+  INVALID: 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/30 dark:text-red-200',
+  INDETERMINATE: 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200',
+};
+
+/** CB-AdES: the validation result of the signature as a whole (ETSI EN 319 102-1). */
+function ValidationSection({
+  validation,
+}: {
+  validation: NonNullable<AssessmentResult['validation']>;
+}) {
+  return (
+    <section
+      data-testid="cb-ades-validation"
+      className={`mt-6 rounded-lg border p-4 text-sm ${INDICATION_STYLE[validation.indication] ?? ''}`}
+    >
+      <p className="text-xs font-semibold uppercase tracking-wider">
+        Signature validation (ETSI EN 319 102-1)
+      </p>
+      <p className="mt-2 text-base font-semibold">
+        {validation.indication}
+        {validation.subindications.length > 0 && ` · ${validation.subindications.join(', ')}`}
+        {validation.level && ` · CB-AdES-${validation.level}`}
+      </p>
+      {validation.notes.length > 0 && (
+        <ul className="mt-2 space-y-1 font-mono text-xs">
+          {validation.notes.map((note) => (
+            <li key={note} className="break-words">
+              {note}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-2 text-xs opacity-80">{validation.tool}</p>
+    </section>
+  );
 }
 
 function GapAnalysisSection({

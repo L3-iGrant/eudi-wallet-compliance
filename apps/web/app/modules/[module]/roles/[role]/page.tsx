@@ -5,7 +5,7 @@ import { loadAllControls, loadModules, type Role } from '@iwc/controls';
 import { ControlsTable, ROLE_LABEL } from '../../_components/ControlsTable';
 import { ChevronRight } from '../../../../_components/ChevronRight';
 
-const ROLES = ['issuer', 'verifier', 'wallet', 'rp', 'qtsp', 'all'] as const;
+const ROLES = ['issuer', 'verifier', 'wallet', 'rp', 'qtsp', 'signer', 'all'] as const;
 type RoleSlug = (typeof ROLES)[number];
 
 function isRoleSlug(s: string): s is RoleSlug {

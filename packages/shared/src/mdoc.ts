@@ -88,7 +88,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function bytesFromString(input: string): Uint8Array {
+export function bytesFromString(input: string): Uint8Array {
   const trimmed = input.trim();
   if (trimmed.length === 0) {
     throw new ParseError('mdoc input is empty');

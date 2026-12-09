@@ -33,3 +33,19 @@ jobs:
       - run: pnpm -r --if-present run test
 
       - run: pnpm --filter @iwc/web build
+
+  cb-ades-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/cb-ades
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - run: uv sync --frozen --all-extras
+
+      - run: uv run ruff check cb_ades
+
+      - run: uv run pytest -q

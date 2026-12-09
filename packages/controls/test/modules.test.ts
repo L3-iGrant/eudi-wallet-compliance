@@ -2,16 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { loadModules } from '../src/index';
 
 describe('module metadata', () => {
-  it('loads 7 modules from the bundled data/modules.yaml', async () => {
+  it('loads 8 modules from the bundled data/modules.yaml', async () => {
     const modules = await loadModules();
-    expect(modules).toHaveLength(7);
+    expect(modules).toHaveLength(8);
   });
 
-  it('contains exactly one shipped module, eaa-conformance', async () => {
+  it('ships the eaa-conformance and cb-ades modules', async () => {
     const modules = await loadModules();
     const shipped = modules.filter((m) => m.status === 'shipped');
-    expect(shipped).toHaveLength(1);
-    expect(shipped[0]?.id).toBe('eaa-conformance');
+    expect(shipped.map((m) => m.id)).toEqual(['eaa-conformance', 'cb-ades']);
   });
 
   it('every module has at least one spec_source', async () => {

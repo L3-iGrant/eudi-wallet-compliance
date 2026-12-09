@@ -8,6 +8,7 @@
  */
 
 import { registerCheck } from '../registry';
+import { CB_ADES_CONTROL_IDS, serviceCheck } from './cb-ades';
 import { check as check_5_1_01, controlId as id_5_1_01 } from './eaa-5-1-01';
 import { check as check_5_2_1_2_01, controlId as id_5_2_1_2_01 } from './eaa-5-2-1-2-01';
 import { check as check_5_2_1_2_03, controlId as id_5_2_1_2_03 } from './eaa-5-2-1-2-03';
@@ -174,6 +175,7 @@ import { check as check_pub_6_6_3_02, controlId as id_pub_6_6_3_02 } from './pub
 import { check as check_pub_6_6_3_03, controlId as id_pub_6_6_3_03 } from './pub-eaa-6-6-3-03';
 import { check as check_pub_6_6_3_04, controlId as id_pub_6_6_3_04 } from './pub-eaa-6-6-3-04';
 
+for (const id of CB_ADES_CONTROL_IDS) registerCheck(id, serviceCheck(id));
 registerCheck(id_5_1_01, check_5_1_01);
 registerCheck(id_5_2_1_2_01, check_5_2_1_2_01);
 registerCheck(id_5_2_1_2_03, check_5_2_1_2_03);
@@ -498,4 +500,5 @@ export const BUILTIN_CHECK_IDS: readonly string[] = [
   id_pub_6_6_3_02,
   id_pub_6_6_3_03,
   id_pub_6_6_3_04,
+  ...CB_ADES_CONTROL_IDS,
 ];

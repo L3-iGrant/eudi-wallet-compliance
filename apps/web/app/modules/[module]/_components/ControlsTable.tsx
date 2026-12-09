@@ -15,6 +15,7 @@ const APPLIES_TO_LABEL: Record<string, string> = {
 const PROFILE_LABEL: Record<string, string> = {
   'sd-jwt-vc': 'SD-JWT VC',
   mdoc: 'mdoc',
+  'cb-ades': 'CB-AdES',
 };
 
 const ROLE_LABEL: Record<string, string> = {
@@ -23,6 +24,7 @@ const ROLE_LABEL: Record<string, string> = {
   wallet: 'Wallet',
   rp: 'Relying Party',
   qtsp: 'QTSP',
+  signer: 'Signer',
   all: 'All',
 };
 
@@ -33,6 +35,7 @@ const EVIDENCE_LABEL: Record<string, string> = {
   'status-list': 'Status list',
   'type-metadata': 'Type metadata',
   'trust-list': 'Trust list',
+  'cb-ades-signature': 'CB-AdES signature',
 };
 
 const MODAL_STYLES = {

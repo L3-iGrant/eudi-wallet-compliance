@@ -32,6 +32,7 @@ interface FilterOption {
 const PROFILE_OPTIONS: FilterOption[] = [
   { value: 'sd-jwt-vc', label: 'SD-JWT VC' },
   { value: 'mdoc', label: 'mdoc' },
+  { value: 'cb-ades', label: 'CB-AdES' },
 ];
 
 const ROLE_OPTIONS: FilterOption[] = [
@@ -40,6 +41,7 @@ const ROLE_OPTIONS: FilterOption[] = [
   { value: 'wallet', label: 'Wallet' },
   { value: 'rp', label: 'Relying Party' },
   { value: 'qtsp', label: 'QTSP' },
+  { value: 'signer', label: 'Signer' },
   { value: 'all', label: 'All' },
 ];
 
@@ -75,6 +77,7 @@ const EVIDENCE_LABEL: Record<string, string> = {
   'status-list': 'Status list',
   'type-metadata': 'Type metadata',
   'trust-list': 'Trust list',
+  'cb-ades-signature': 'CB-AdES signature',
 };
 
 const MODAL_STYLES = {
@@ -382,6 +385,16 @@ export function CatalogueTable({
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [hydrated, setHydrated] = useState(false);
 
+  // Offer only the filter values this module's controls use.
+  const usedOptions = (
+    options: FilterOption[],
+    pick: (r: CatalogueRow) => string[],
+  ): FilterOption[] => {
+    const used = new Set(rows.flatMap(pick));
+    return options.filter((o) => used.has(o.value));
+  };
+  const tierOptions = usedOptions(TIER_OPTIONS, (r) => r.applies_to);
+
   // Hydrate filters from URL on mount and whenever search params change.
   // Synchronising local state with an external system (the URL) is the
   // intended use of setState-in-effect here; the rule is overcautious.
@@ -586,22 +599,24 @@ export function CatalogueTable({
         />
         <MultiSelect
           label="Profile"
-          options={PROFILE_OPTIONS}
+          options={usedOptions(PROFILE_OPTIONS, (r) => r.profile)}
           selected={filters.profiles}
           onChange={(v) => update('profiles', v)}
         />
         <MultiSelect
           label="Role"
-          options={ROLE_OPTIONS}
+          options={usedOptions(ROLE_OPTIONS, (r) => r.role)}
           selected={filters.roles}
           onChange={(v) => update('roles', v)}
         />
-        <MultiSelect
-          label="Tier"
-          options={TIER_OPTIONS}
-          selected={filters.tiers}
-          onChange={(v) => update('tiers', v)}
-        />
+        {tierOptions.some((o) => o.value !== 'all') && (
+          <MultiSelect
+            label="Tier"
+            options={tierOptions}
+            selected={filters.tiers}
+            onChange={(v) => update('tiers', v)}
+          />
+        )}
         <MultiSelect
           label="Level"
           options={MODAL_OPTIONS}

@@ -1,0 +1,2543 @@
+# ETSI TS 119 152-1 V1.1.1 (2026-03), CB-AdES: CBOR Advanced Electronic Signatures.
+# This file covers clause 5.4 (generally useful syntax: obId, pkiOb, time-stamp
+# containers), clause 6 (CB-AdES baseline signatures, with Table 14 of clause 6.3),
+# normative Annex A (refs, sigRTst, rfsTst) and normative Annex E.
+# Informative Annexes B, C, D and F are not covered.
+
+# 5.4.1 The obId data type
+
+- id: CB-AdES-5.4.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: obId instance contains a unique and permanent identifier
+  spec_text: |-
+    Instances of obId data type shall contain a unique and permanent identifier of one data object.
+
+    oId = {
+        1 => #6.32(tstr),             ;id: the URI that is the object identifier
+        ? 2 => tstr,                  ;desc: a textual description of the identified object
+        ? 3 => [
+            +ref: #6.32(tstr)         ;docRefs: an array of URIs pointing to documents
+                                      ;specifying the identified object
+           ]
+    }
+  plain_english: >-
+    Every obId map (used for example in sigPId and sigPSt) has key 1 (id), which names exactly
+    one data object. Keys 2 (desc) and 3 (docRefs) are optional, and the CDDL rule is named
+    oId although the clause calls the type obId.
+  related_controls:
+    - CB-AdES-5.4.1-04
+    - CB-AdES-5.4.1-06
+
+- id: CB-AdES-5.4.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: obId may contain a textual description
+  spec_text: >-
+    Instances of obId data type may contain a textual description of the nature of the data
+    object qualified by the instance of the obId data type.
+  plain_english: >-
+    An obId map can carry a human readable description in key 2 (desc). A verifier accepts an
+    obId with or without this member.
+  related_controls:
+    - CB-AdES-5.4.1-09
+
+- id: CB-AdES-5.4.1-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: obId may contain references to documents
+  spec_text: >-
+    Instances of obId data type may contain a number of references to documents where
+    additional information about the nature of the data object identified, can be found.
+  plain_english: >-
+    An obId map can carry an array of document references in key 3 (docRefs). A verifier
+    accepts an obId with or without this member.
+  related_controls:
+    - CB-AdES-5.4.1-10
+
+- id: CB-AdES-5.4.1-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: obId id member contains a permanent identifier
+  spec_text: >-
+    The id member shall contain a permanent identifier.
+  plain_english: >-
+    The value in key 1 (id) of an obId map identifies the object for good, not only for a
+    session or a deployment. Do not use temporary or locally generated identifiers there.
+  related_controls:
+    - CB-AdES-5.4.1-05
+
+- id: CB-AdES-5.4.1-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: obId identifier is never re-assigned
+  spec_text: >-
+    Once the identifier is assigned, it shall not be re-assigned again.
+  plain_english: >-
+    The organisation that assigns an obId identifier never gives the same identifier to a
+    different object later. This binds the identifier owner, so a signature check cannot test
+    it directly.
+  related_controls:
+    - CB-AdES-5.4.1-04
+
+- id: CB-AdES-5.4.1-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: obId id member value is a URI
+  spec_text: >-
+    The value of the id member shall be an URI.
+  plain_english: >-
+    Key 1 (id) of an obId map holds a URI, encoded as a text string with CBOR tag 32 as the
+    CDDL says. A bare OID in dotted form or an untagged string does not conform.
+  common_mistakes:
+    - Encoding the id as a plain text string without CBOR tag 32.
+  related_controls:
+    - CB-AdES-5.4.1-07
+
+- id: CB-AdES-5.4.1-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: OID identifiers are encoded as URN per IETF RFC 3061
+  spec_text: >-
+    If the identifier of the object is an OID then the value of this member shall be encoded
+    as an URN as specified by the IETF RFC 3061 [7].
+  plain_english: >-
+    When the object is identified by an OID, the id member holds it in the form
+    urn:oid:1.2.3.4 that IETF RFC 3061 defines. The dotted OID alone is not a valid value.
+  common_mistakes:
+    - Writing the OID as "1.2.3.4" or "oid:1.2.3.4" instead of "urn:oid:1.2.3.4".
+  related_controls:
+    - CB-AdES-5.4.1-06
+    - CB-AdES-5.4.1-08
+
+- id: CB-AdES-5.4.1-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Prefer the URI when both an OID and a URI identify the object
+  spec_text: >-
+    If both an OID and a URI exist identifying one object, the URI value should be used in
+    the id member.
+  plain_english: >-
+    When an object, for example a signature policy, has both an OID and a URI, put the URI in
+    the id member and not the urn:oid form. Use the URN form only when no URI exists.
+  related_controls:
+    - CB-AdES-5.4.1-07
+
+- id: CB-AdES-5.4.1-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: obId desc member is a short informal description
+  spec_text: >-
+    The desc member shall contain a short and informal description of the data object
+    identified.
+  plain_english: >-
+    When key 2 (desc) is present, it holds a short text string that describes the identified
+    object. It is informative only and does not replace the id member.
+  related_controls:
+    - CB-AdES-5.4.1-02
+
+- id: CB-AdES-5.4.1-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.1"
+    page: 35
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: obId docRefs member holds URIs of specification documents
+  spec_text: >-
+    The docRefs member shall contain an arbitrary number of URI values pointing to documents
+    that contain a complete specification of the data object identified.
+  plain_english: >-
+    When key 3 (docRefs) is present, it is an array of tag 32 URIs, each pointing to a document
+    that fully specifies the identified object. The CDDL requires at least one URI in the array.
+  related_controls:
+    - CB-AdES-5.4.1-03
+
+# 5.4.2 The pkiOb data type
+
+- id: CB-AdES-5.4.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.2"
+    page: 35
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: PKI objects are incorporated with the pkiOb data type
+  spec_text: |-
+    The pkiOb data type shall be used to incorporate PKI objects, which can be non-CBOR encoded, into the CB-AdES signature.
+
+    pkiOb = {
+        1 => bstr,               ;val: CBOR byte string encapsulating the encoded PKI object
+        ? 2 => #6.32(tstr), ;encoding: an URI identifying the encoding
+        ? 3 => #6.32(tstr) ;specRef: an URI identifying the specification of the
+                            ;encapsulated PKI object
+    }
+  plain_english: >-
+    Certificates, CRLs, OCSP responses and similar PKI objects go into the signature (for
+    example in valData) wrapped in a pkiOb map, with the encoded object as a byte string in key
+    1 (val). Keys 2 (encoding) and 3 (specRef) are optional.
+  related_controls:
+    - CB-AdES-5.4.2-04
+
+- id: CB-AdES-5.4.2-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.2"
+    page: 36
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: pkiOb encoding member is a URI identifying the original encoding
+  spec_text: >-
+    The encoding member's value shall be a URI identifying the encoding used in the original
+    PKI object.
+  plain_english: >-
+    When key 2 (encoding) of a pkiOb is present, it is a tag 32 URI that says how the bytes in
+    val are encoded. It describes the PKI object, not the CBOR wrapper.
+  related_controls:
+    - CB-AdES-5.4.2-03
+    - CB-AdES-5.4.2-04
+
+- id: CB-AdES-5.4.2-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.2"
+    page: 36
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: pkiOb encoding URI is one of the ETSI EN 319 132-1 clause 5.1.3 values
+  spec_text: >-
+    The values for the URI shall be one of the values defined in clause 5.1.3 of ETSI EN
+    319 132-1 [8].
+  plain_english: >-
+    The encoding URI comes from the XAdES list in ETSI EN 319 132-1 clause 5.1.3, for example
+    http://uri.etsi.org/01903/v1.2.2#DER. Any other URI in key 2 makes the pkiOb not conformant.
+  related_controls:
+    - CB-AdES-5.4.2-02
+
+- id: CB-AdES-5.4.2-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.2"
+    page: 36
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: pkiOb val holds DER data unless encoding says otherwise
+  spec_text: >-
+    If the encoding member is not present, then the contents of val member shall be a CBOR
+    byte string encapsulating the DER-encoded ASN.1 data. Otherwise, the contents of val member
+    shall be a CBOR byte string encapsulating the PKI object encoded as indicated by the value
+    of encoding member.
+  plain_english: >-
+    Without key 2, the val byte string holds plain DER, for example the DER bytes of an X.509
+    certificate, so a verifier parses it as DER. With key 2, val holds the object in the
+    encoding that the URI names.
+  common_mistakes:
+    - Putting PEM text or base64 text in val instead of the raw DER bytes.
+  related_controls:
+    - CB-AdES-5.4.2-01
+    - CB-AdES-5.4.2-02
+
+- id: CB-AdES-5.4.2-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.2"
+    page: 36
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: pkiOb specRef member is a URI of the defining specification
+  spec_text: >-
+    The specRef member shall contain an URI value identifying the specification that defines
+    the encapsulated PKI object.
+  plain_english: >-
+    When key 3 (specRef) of a pkiOb is present, it is a tag 32 URI that names the
+    specification of the PKI object type. It tells a verifier how to interpret the object in val.
+
+# 5.4.3.3 The tstContainer type
+
+- id: CB-AdES-5.4.3.3-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: tstContainer supports several token formats, concatenations and TSAs
+  spec_text: >-
+    The tstContainer type shall: allow encapsulating IETF RFC 3161 [12] electronic
+    time-stamps as well as electronic time-stamps in other formats; provide means for managing
+    electronic time-stamps computed on a concatenation of CB-AdES components (including
+    detached COSE Payload); and allow encapsulating more than one electronic time-stamp
+    generated for the same set of CB-AdES components (including detached COSE Payload), each
+    one issued by different TSAs, for instance.
+  plain_english: >-
+    This is a design rule on the container type that adoTst, sigTst, arcTst, sigRTst and
+    rfsTst all use, and the CDDL of tstContainer fulfils it. Implementations must therefore
+    accept any number of tokens in a container and tokens that cover several components
+    together.
+  related_controls:
+    - CB-AdES-5.4.3.3-02
+
+- id: CB-AdES-5.4.3.3-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: tstTokens is a non-empty array of time-stamp token maps
+  spec_text: |-
+    The tstContainer's tstTokens member shall contain a non-empty array of CBOR maps each one encapsulating one electronic time-stamp token.
+
+    tstContainer = {
+        1 => [+TstToken];tstTokens: CBOR array containing one or more time-stamp tokens
+    }
+
+    TstToken = {
+        1 : bstr,   ;val: Encoded time-stamp token encapsulated in a CBOR byte string
+        ? 2 => tstr,    ;type: String identifying the type of time-stamp token
+        ? 3 => #6.32(tstr), ;encoding: URI identifying the type of encoding
+        ? 4 => #6.32(tstr) ;specRef: a URI pointing to the reference where
+                            ;the time-stamp token is defined
+    }
+  plain_english: >-
+    Every time-stamp container is a CBOR map whose key 1 holds an array with at least one
+    TstToken map, and each TstToken holds exactly one token. An empty array, or a token placed
+    directly in the array without the TstToken map, does not conform.
+  common_mistakes:
+    - Putting the raw time-stamp token byte string directly in the tstTokens array instead of a TstToken map with key 1.
+  related_controls:
+    - CB-AdES-5.4.3.3-09
+
+- id: CB-AdES-5.4.3.3-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: TstToken type member identifies the token type
+  spec_text: >-
+    The tstToken's type member shall identify the type of the time-stamp token.
+  plain_english: >-
+    When key 2 (type) of a TstToken is present, its text string names the kind of time-stamp
+    token in val. It is only used for token formats other than IETF RFC 3161.
+  related_controls:
+    - CB-AdES-5.4.3.3-04
+
+- id: CB-AdES-5.4.3.3-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: TstToken type member absent for IETF RFC 3161 tokens
+  spec_text: >-
+    The tstToken's type member shall identify the type of the time-stamp token. For IETF
+    RFC 3161 [12] time-stamp tokens this member shall not be present.
+  plain_english: >-
+    A TstToken that holds an IETF RFC 3161 token has no key 2. Because baseline signatures
+    only use IETF RFC 3161 tokens, key 2 never appears in a baseline CB-AdES signature.
+  related_controls:
+    - CB-AdES-5.4.3.3-03
+    - CB-AdES-6.3-02
+
+- id: CB-AdES-5.4.3.3-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: TstToken encoding member is a URI identifying the token encoding
+  spec_text: >-
+    The tstToken's encoding member shall be an URI value and shall identify the encoding used
+    for the time-stamp token.
+  plain_english: >-
+    When key 3 (encoding) of a TstToken is present, it is a tag 32 URI that names the encoding
+    of the bytes in val. It is only used for token formats other than IETF RFC 3161.
+  related_controls:
+    - CB-AdES-5.4.3.3-06
+
+- id: CB-AdES-5.4.3.3-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: TstToken encoding member absent for IETF RFC 3161 tokens
+  spec_text: >-
+    The tstToken's encoding member shall be an URI value and shall identify the encoding used
+    for the time-stamp token. For IETF RFC 3161 [12] time-stamp tokens this member shall not be
+    present.
+  plain_english: >-
+    A TstToken that holds an IETF RFC 3161 token has no key 3, because its encoding is always
+    DER. Adding a DER encoding URI for such a token is therefore an error, not extra precision.
+  common_mistakes:
+    - Adding the DER encoding URI to an IETF RFC 3161 token.
+  related_controls:
+    - CB-AdES-5.4.3.3-05
+    - CB-AdES-6.3-02
+
+- id: CB-AdES-5.4.3.3-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: TstToken specRef member is a URI of the token specification
+  spec_text: >-
+    The tstToken's specRef member shall be an URI value and shall identify the technical
+    specification that has defined the used time-stamp token.
+  plain_english: >-
+    When key 4 (specRef) of a TstToken is present, it is a tag 32 URI that names the technical
+    specification of the token format. It is only used for token formats other than IETF RFC
+    3161.
+  related_controls:
+    - CB-AdES-5.4.3.3-08
+
+- id: CB-AdES-5.4.3.3-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: TstToken specRef member absent for IETF RFC 3161 tokens
+  spec_text: >-
+    The tstToken's specRef member shall be an URI value and shall identify the technical
+    specification that has defined the used time-stamp token. For IETF RFC 3161 [12]
+    time-stamp tokens this member shall not be present.
+  plain_english: >-
+    A TstToken that holds an IETF RFC 3161 token has no key 4. In a baseline CB-AdES
+    signature every TstToken is therefore a map with key 1 only.
+  related_controls:
+    - CB-AdES-5.4.3.3-07
+    - CB-AdES-6.3-02
+
+- id: CB-AdES-5.4.3.3-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: TstToken val member contains the encoded time-stamp token
+  spec_text: >-
+    Finally the tstToken's val member shall contain the encoded electronic time-stamp token
+    itself.
+  plain_english: >-
+    Key 1 (val) of a TstToken is a byte string with the complete encoded token. It is the token
+    itself, not a hash or a reference to it.
+  related_controls:
+    - CB-AdES-5.4.3.3-10
+
+- id: CB-AdES-5.4.3.3-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.4.3.3"
+    page: 37
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: TstToken val holds the DER-encoded token for IETF RFC 3161
+  spec_text: >-
+    For IETF RFC 3161 [12] time-stamp tokens this member shall contain the DER-encoded
+    electronic time-stamp token.
+  plain_english: >-
+    For an IETF RFC 3161 token, val holds the DER bytes of the TimeStampToken (the CMS
+    ContentInfo with SignedData), not the whole TimeStampResp from the TSA. A verifier parses
+    val directly as a DER TimeStampToken.
+  common_mistakes:
+    - Storing the full TimeStampResp (with the PKIStatusInfo) instead of only the TimeStampToken.
+    - Storing the token as base64 text instead of raw DER bytes.
+  related_controls:
+    - CB-AdES-5.4.3.3-09
+    - CB-AdES-6.3-02
+
+# 6.2.1 Algorithm requirements
+
+- id: CB-AdES-6.2.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.2.1"
+    page: 38
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Algorithms and key lengths follow ETSI TS 119 312
+  spec_text: >-
+    The algorithms and key lengths used to generate and augment digital signatures should be
+    as specified in ETSI TS 119 312 [19].
+  plain_english: >-
+    When a signer creates or augments a baseline signature, it picks signature algorithms, digest
+    algorithms and key lengths from the cryptographic suites of ETSI TS 119 312. National
+    recommendations can replace these suites.
+
+- id: CB-AdES-6.2.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.2.1"
+    page: 38
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: MD5 is never used as digest algorithm
+  spec_text: >-
+    In addition, MD5 algorithm shall not be used as digest algorithm.
+  plain_english: >-
+    No digest in a baseline CB-AdES signature uses MD5, for example in x5t, x5ts, sigPId,
+    sigD or the digests in refs. A verifier rejects any COSE_CertHash or DigAlgVal that names MD5.
+
+# 6.3 Requirements on CB-AdES components and services
+
+- id: CB-AdES-6.3-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 40
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Baseline levels are built as specified in clause 4
+  spec_text: >-
+    The four CB-AdES signature levels specified in the present clause shall be built as
+    specified in clause 4 of the present document.
+  plain_english: >-
+    Every baseline signature, at any level, meets the general rules of clause 4: COSE_Sign or
+    COSE_Sign1, tagged or untagged, an unprotected header that holds only uHeaders, and integer
+    map keys. Table 14 and the additional requirements add level rules on top of these.
+
+- id: CB-AdES-6.3-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 40
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Baseline time-stamp containers hold only IETF RFC 3161 tokens
+  spec_text: >-
+    In CB-AdES baseline signatures the components that act as electronic time-stamps
+    containers shall encapsulate only IETF RFC 3161 [12] updated by IETF RFC 5816 [15]
+    time-stamp tokens.
+  plain_english: >-
+    In a baseline signature, every token in adoTst, sigTst, arcTst, sigRTst and rfsTst is an
+    IETF RFC 3161 TimeStampToken (with the IETF RFC 5816 ESSCertIDv2 update allowed). Other
+    token formats, and therefore the type, encoding and specRef keys of TstToken, do not appear.
+  related_controls:
+    - CB-AdES-5.4.3.3-04
+    - CB-AdES-5.4.3.3-06
+    - CB-AdES-5.4.3.3-08
+    - CB-AdES-5.4.3.3-10
+
+- id: CB-AdES-6.3-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 40
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Other IETF RFC 9052 and RFC 9360 header parameters may be present once
+  spec_text: >-
+    Any header parameter specified in IETF RFC 9052 [2] or IETF RFC 9360 [3], and not further
+    profiled in clause 5.1, may be present (cardinality of 0 or 1) in the four levels defined
+    in Table 14.
+  plain_english: >-
+    A baseline signature at any level can also carry COSE header parameters from IETF RFC 9052
+    or IETF RFC 9360 that clause 5.1 does not profile, for example x5bag, each at most once. A
+    verifier does not reject a signature only because such a header parameter is present.
+
+- id: CB-AdES-6.3-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: alg presence per level"
+  spec_text: >-
+    Table 14 row: alg | Presence in B-B level: shall be present | Presence in B-T level: shall be present | Presence in B-LT level: shall be present | Presence in B-LTA level: shall be present | Cardinality: 1 | References: Clause 5.1.2.
+    Notation (clause 6.2.2):
+    "shall be present": means that the header parameter or signature's component shall be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "1": The signature shall incorporate exactly one instance of the header parameter or the signature's component.
+  plain_english: >-
+    Every CB-AdES baseline signature, at all four levels, carries exactly one alg header parameter, built as clause 5.1.2 says. A signature without alg does not conform to any level.
+
+- id: CB-AdES-6.3-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: content type presence per level"
+  spec_text: >-
+    Table 14 row: content type | Presence in B-B level: conditioned presence | Presence in B-T level: conditioned presence | Presence in B-LT level: conditioned presence | Presence in B-LTA level: conditioned presence | Cardinality: 0 or 1 | References: Clause 5.1.3 | Additional requirements and notes: 2.
+    Notation (clause 6.2.2):
+    "conditioned presence": means that the incorporation to the signature of the item identified in the first column is conditioned as per the requirements referenced in column "Requirements" and requirements in specifications and clauses referenced by column "References", with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the content type header parameter appears at most once, and only under the conditions of clause 5.1.3. It is absent when sigD is present or when the COSE Payload is a counter-signed signature, and it should be absent when the payload already implies its type.
+
+- id: CB-AdES-6.3-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: kid presence per level"
+  spec_text: >-
+    Table 14 row: kid | Presence in B-B level: may be present | Presence in B-T level: may be present | Presence in B-LT level: may be present | Presence in B-LTA level: may be present | Cardinality: 0 or 1 | References: Clause 5.1.4.
+    Notation (clause 6.2.2):
+    "may be present": means that the header parameter or signature's component may be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the signer may add one kid header parameter. Its absence is never an error, but a kid that is present follows clause 5.1.4.
+
+- id: CB-AdES-6.3-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: x5u presence per level"
+  spec_text: >-
+    Table 14 row: x5u | Presence in B-B level: may be present | Presence in B-T level: may be present | Presence in B-LT level: may be present | Presence in B-LTA level: may be present | Cardinality: 0 or 1 | References: Clause 5.1.5.
+    Notation (clause 6.2.2):
+    "may be present": means that the header parameter or signature's component may be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the signer may add one x5u header parameter that points to the signing certificate or chain. Its absence is never an error, but an x5u that is present follows clause 5.1.5.
+
+- id: CB-AdES-6.3-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: x5chain presence per level"
+  spec_text: >-
+    Table 14 row: x5chain | Presence in B-B level: Conditioned presence | Presence in B-T level: Conditioned presence | Presence in B-LT level: Conditioned presence | Presence in B-LTA level: Conditioned presence | Cardinality: 0 or 1 | References: Clause 5.1.8 | Additional requirements and notes: 3.
+    Notation (clause 6.2.2):
+    "conditioned presence": means that the incorporation to the signature of the item identified in the first column is conditioned as per the requirements referenced in column "Requirements" and requirements in specifications and clauses referenced by column "References", with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level x5chain appears at most once, and clause 5.2.2 decides its presence: the protected header holds at least one of x5t, x5ts or x5chain to protect the signing certificate. An unsigned x5chain goes in the uHeaders array, as clause 5.1.8 says.
+  related_controls:
+    - CB-AdES-6.3-11
+    - CB-AdES-6.3-12
+
+- id: CB-AdES-6.3-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: crit presence per level"
+  spec_text: >-
+    Table 14 row: crit | Presence in B-B level: Conditioned presence | Presence in B-T level: Conditioned presence | Presence in B-LT level: Conditioned presence | Presence in B-LTA level: Conditioned presence | Cardinality: 0 or 1 | References: Clause 5.1.10 | Additional requirements and notes: 4.
+    Notation (clause 6.2.2):
+    "conditioned presence": means that the incorporation to the signature of the item identified in the first column is conditioned as per the requirements referenced in column "Requirements" and requirements in specifications and clauses referenced by column "References", with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level crit appears at most once, and clause 5.1.10 decides when it is needed. In particular, crit is present and lists the sigD label whenever the sigD header parameter is present.
+  related_controls:
+    - CB-AdES-6.3-13
+
+- id: CB-AdES-6.3-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: CWT Claims with iat presence per level"
+  spec_text: >-
+    Table 14 row: CWT Claims enclosing the iat | Presence in B-B level: shall be present | Presence in B-T level: shall be present | Presence in B-LT level: shall be present | Presence in B-LTA level: shall be present | Cardinality: 1 | References: Clause 5.1.9 | Additional requirements and notes: a.
+    Notation (clause 6.2.2):
+    "shall be present": means that the header parameter or signature's component shall be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "1": The signature shall incorporate exactly one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the signature carries exactly one CWT Claims header parameter (IETF RFC 9597) as a signed header parameter, and it contains the iat claim. The iat value is the claimed signing time, see additional requirement a).
+  related_controls:
+    - CB-AdES-6.3-30
+
+- id: CB-AdES-6.3-11
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: x5t presence per level"
+  spec_text: >-
+    Table 14 row: x5t | Presence in B-B level: conditioned presence | Presence in B-T level: conditioned presence | Presence in B-LT level: conditioned presence | Presence in B-LTA level: conditioned presence | Cardinality: 0 or 1 | References: Clause 5.1.7 | Additional requirements and notes: 3.
+    Notation (clause 6.2.2):
+    "conditioned presence": means that the incorporation to the signature of the item identified in the first column is conditioned as per the requirements referenced in column "Requirements" and requirements in specifications and clauses referenced by column "References", with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level x5t appears at most once, and clause 5.2.2 decides its presence together with x5ts and x5chain. At least one of these three is in the protected header so that the signature binds the signing certificate.
+  related_controls:
+    - CB-AdES-6.3-08
+    - CB-AdES-6.3-12
+
+- id: CB-AdES-6.3-12
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: x5ts presence per level"
+  spec_text: >-
+    Table 14 row: x5ts | Presence in B-B level: conditioned presence | Presence in B-T level: conditioned presence | Presence in B-LT level: conditioned presence | Presence in B-LTA level: conditioned presence | Cardinality: 0 or 1 | References: Clause 5.2.2 | Additional requirements and notes: 3.
+    Notation (clause 6.2.2):
+    "conditioned presence": means that the incorporation to the signature of the item identified in the first column is conditioned as per the requirements referenced in column "Requirements" and requirements in specifications and clauses referenced by column "References", with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level x5ts appears at most once, and clause 5.2.2 decides its presence together with x5t and x5chain. When present it is a signed header parameter whose first entry is the digest of the signing certificate.
+  related_controls:
+    - CB-AdES-6.3-08
+    - CB-AdES-6.3-11
+
+- id: CB-AdES-6.3-13
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: sigD presence per level"
+  spec_text: >-
+    Table 14 row: sigD | Presence in B-B level: may be present | Presence in B-T level: may be present | Presence in B-LT level: may be present | Presence in B-LTA level: may be present | Cardinality: 0 or 1 | References: Clause 5.2.8.
+    Notation (clause 6.2.2):
+    "may be present": means that the header parameter or signature's component may be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the signer may add one sigD header parameter to sign detached data objects, as clause 5.2.8 says. When sigD is present, crit lists its label and content type is absent.
+  related_controls:
+    - CB-AdES-6.3-05
+    - CB-AdES-6.3-09
+
+- id: CB-AdES-6.3-14
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: srAts presence per level"
+  spec_text: >-
+    Table 14 row: srAts | Presence in B-B level: may be present | Presence in B-T level: may be present | Presence in B-LT level: may be present | Presence in B-LTA level: may be present | Cardinality: 0 or 1 | References: Clause 5.2.5.
+    Notation (clause 6.2.2):
+    "may be present": means that the header parameter or signature's component may be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the signer may add one srAts (signer attributes) header parameter as clause 5.2.5 says. It is optional at all levels, so its absence is never an error.
+
+- id: CB-AdES-6.3-15
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: srCms presence per level"
+  spec_text: >-
+    Table 14 row: srCms | Presence in B-B level: may be present | Presence in B-T level: may be present | Presence in B-LT level: may be present | Presence in B-LTA level: may be present | Cardinality: 0 or 1 | References: Clause 5.2.3 | Additional requirements and notes: 5.
+    Notation (clause 6.2.2):
+    "may be present": means that the header parameter or signature's component may be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the signer may add one srCms (signer commitments) header parameter as clause 5.2.3 says. Its value is a CBOR array, so one srCms can carry several commitment types.
+  common_mistakes:
+    - >-
+      Expecting srCms in every signature. It is optional, so a signature without srCms does not fail.
+
+- id: CB-AdES-6.3-16
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: sigPl presence per level"
+  spec_text: >-
+    Table 14 row: sigPl | Presence in B-B level: may be present | Presence in B-T level: may be present | Presence in B-LT level: may be present | Presence in B-LTA level: may be present | Cardinality: 0 or 1 | References: Clause 5.2.4.
+    Notation (clause 6.2.2):
+    "may be present": means that the header parameter or signature's component may be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the signer may add one sigPl (signature production place) header parameter as clause 5.2.4 says. It is optional at all levels, so its absence is never an error.
+
+- id: CB-AdES-6.3-17
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: sigPId presence per level"
+  spec_text: >-
+    Table 14 row: sigPId | Presence in B-B level: may be present | Presence in B-T level: may be present | Presence in B-LT level: may be present | Presence in B-LTA level: may be present | Cardinality: 0 or 1 | References: Clause 5.2.7.
+    Notation (clause 6.2.2):
+    "may be present": means that the header parameter or signature's component may be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the signer may add one sigPId (signature policy identifier) header parameter as clause 5.2.7 says. A sigPSt in uHeaders is only allowed when sigPId is present, see additional requirement b).
+  related_controls:
+    - CB-AdES-6.3-20
+    - CB-AdES-6.3-31
+
+- id: CB-AdES-6.3-18
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: counter signature presence per level"
+  spec_text: >-
+    Table 14 row: counter signature | Presence in B-B level: may be present | Presence in B-T level: may be present | Presence in B-LT level: may be present | Presence in B-LTA level: may be present | Cardinality: ≥ 0 | References: Clause 5.1.6.
+    Notation (clause 6.2.2):
+    "may be present": means that the header parameter or signature's component may be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "≥ 0": The signature shall incorporate zero or more instances of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the uHeaders array may hold any number of counter signatures, built as clause 5.1.6 says. Each counter signature is either an IETF RFC 9338 counter signature header parameter or a CB-AdES signature.
+  common_mistakes:
+    - >-
+      Using the wrong context string: a counter signature of a COSE_Sign1 uses "CounterSignatureV2" with the signature value in other_fields, while a counter signature of a COSE_Signature or of another counter signature uses "CounterSignature" with the target signature value as payload (IETF RFC 9338 clause 3.3).
+
+- id: CB-AdES-6.3-19
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: adoTst presence per level"
+  spec_text: >-
+    Table 14 row: adoTst | Presence in B-B level: may be present | Presence in B-T level: may be present | Presence in B-LT level: may be present | Presence in B-LTA level: may be present | Cardinality: 0 or 1 | References: Clause 5.3.2 | Additional requirements and notes: 6.
+    Notation (clause 6.2.2):
+    "may be present": means that the header parameter or signature's component may be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level the signer may add one adoTst signed header parameter that time-stamps the COSE Payload before signing. The table cites clause 5.3.2, but adoTst is specified in clause 5.2.6 (clause 5.3.2 specifies sigPSt), so this reference appears to be an editorial error.
+
+- id: CB-AdES-6.3-20
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: sigPSt presence per level"
+  spec_text: >-
+    Table 14 row: sigPSt | Presence in B-B level: conditioned presence | Presence in B-T level: conditioned presence | Presence in B-LT level: conditioned presence | Presence in B-LTA level: conditioned presence | Cardinality: 0 or 1 | References: Clause 5.3.2 | Additional requirements and notes: b.
+    Notation (clause 6.2.2):
+    "conditioned presence": means that the incorporation to the signature of the item identified in the first column is conditioned as per the requirements referenced in column "Requirements" and requirements in specifications and clauses referenced by column "References", with the cardinality indicated in column "Cardinality". "0 or 1": The signature shall incorporate zero or one instance of the header parameter or the signature's component.
+  plain_english: >-
+    At every level sigPSt (signature policy store) appears at most once in uHeaders, and only when additional requirement b) allows it. It may be present only if sigPId is present and carries the digest of the signature policy document.
+  related_controls:
+    - CB-AdES-6.3-17
+    - CB-AdES-6.3-31
+
+- id: CB-AdES-6.3-21
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: sigTst presence per level"
+  spec_text: >-
+    Table 14 row: sigTst | Presence in B-B level: * | Presence in B-T level: shall be present | Presence in B-LT level: shall be present | Presence in B-LTA level: shall be present | Cardinality: B-B: ≥ 0 B-T, B-LT, B-LTA: ≥ 1 B-LT, B-LTA: 0 B-LT, B-LTA: 0 | References: Clause 5.3.3 | Additional requirements and notes: c, d 7.
+    Notation (clause 6.2.2):
+    "*": means that the header parameter or signature's component (service) identified in the first column should not be incorporated to the signature (provided) in the corresponding level. Upper signature levels may specify other requirements. "shall be present": means that the header parameter or signature's component shall be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "≥ 0": The signature shall incorporate zero or more instances of the header parameter or the signature's component. "≥ 1": The signature shall incorporate one or more instances of the header parameter or the signature's component. "0": The signature shall not incorporate any instance of the header parameter or the signature's component.
+  plain_english: >-
+    A B-B signature should not carry sigTst, and B-T, B-LT and B-LTA signatures carry at least one sigTst element in uHeaders. The cardinality cell also prints "B-LT, B-LTA: 0" twice, which contradicts "shall be present" and the "≥ 1" entry, so read it as an editorial error and apply the presence columns.
+  related_controls:
+    - CB-AdES-6.3-02
+    - CB-AdES-6.3-32
+    - CB-AdES-6.3-33
+
+- id: CB-AdES-6.3-22
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: valData presence per level"
+  spec_text: >-
+    Table 14 row: valData | Presence in B-B level: * | Presence in B-T level: * | Presence in B-LT level: conditioned presence | Presence in B-LTA level: conditioned presence | Cardinality: ≥ 0 | References: Clause 5.3.4 | Additional requirements and notes: e, f.
+    Notation (clause 6.2.2):
+    "*": means that the header parameter or signature's component (service) identified in the first column should not be incorporated to the signature (provided) in the corresponding level. Upper signature levels may specify other requirements. "conditioned presence": means that the incorporation to the signature of the item identified in the first column is conditioned as per the requirements referenced in column "Requirements" and requirements in specifications and clauses referenced by column "References", with the cardinality indicated in column "Cardinality". "≥ 0": The signature shall incorporate zero or more instances of the header parameter or the signature's component.
+  plain_english: >-
+    B-B and B-T signatures should not carry valData. At B-LT and B-LTA, valData elements in uHeaders carry the certificates and revocation data that validation needs and that the signature does not already hold, as clause 5.3.4 says, and there can be several of them.
+  related_controls:
+    - CB-AdES-6.3-27
+    - CB-AdES-6.3-34
+    - CB-AdES-6.3-35
+
+- id: CB-AdES-6.3-23
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: refs presence per level"
+  spec_text: >-
+    Table 14 row: refs | Presence in B-B level: * | Presence in B-T level: * | Presence in B-LT level: shall not be present | Presence in B-LTA level: shall not be present | Cardinality: B-B, B-T: ≥ 0 B-LT, B-LTA: 0 | References: Clause A.1.1 | Additional requirements and notes: g.
+    Notation (clause 6.2.2):
+    "*": means that the header parameter or signature's component (service) identified in the first column should not be incorporated to the signature (provided) in the corresponding level. Upper signature levels may specify other requirements. "shall not be present": means that the header parameter or signature's component shall not be incorporated to the signature. "≥ 0": The signature shall incorporate zero or more instances of the header parameter or the signature's component. "0": The signature shall not incorporate any instance of the header parameter or the signature's component.
+  plain_english: >-
+    B-B and B-T signatures should not carry refs, and B-LT and B-LTA signatures do not carry refs at all. A signature that claims B-LT or B-LTA level fails when its uHeaders array holds a refs element.
+  related_controls:
+    - CB-AdES-6.3-24
+    - CB-AdES-6.3-25
+    - CB-AdES-6.3-36
+
+- id: CB-AdES-6.3-24
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: sigRTst presence per level"
+  spec_text: >-
+    Table 14 row: sigRTst | Presence in B-B level: * | Presence in B-T level: * | Presence in B-LT level: shall not be present | Presence in B-LTA level: shall not be present | Cardinality: B-B, B-T: ≥ 0 B-LT, B-LTA: 0 | References: Clause A.1.2.1.
+    Notation (clause 6.2.2):
+    "*": means that the header parameter or signature's component (service) identified in the first column should not be incorporated to the signature (provided) in the corresponding level. Upper signature levels may specify other requirements. "shall not be present": means that the header parameter or signature's component shall not be incorporated to the signature. "≥ 0": The signature shall incorporate zero or more instances of the header parameter or the signature's component. "0": The signature shall not incorporate any instance of the header parameter or the signature's component.
+  plain_english: >-
+    B-B and B-T signatures should not carry sigRTst, and B-LT and B-LTA signatures do not carry sigRTst at all. Because sigRTst time-stamps refs, it goes away together with refs at the higher levels.
+  related_controls:
+    - CB-AdES-6.3-23
+
+- id: CB-AdES-6.3-25
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 41
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: rfsTst presence per level"
+  spec_text: >-
+    Table 14 row: rfsTst | Presence in B-B level: * | Presence in B-T level: * | Presence in B-LT level: shall not be present | Presence in B-LTA level: shall not be present | Cardinality: B-B, B-T: ≥ 0 B-LT, B-LTA: 0 | References: Clause A.1.2.2.
+    Notation (clause 6.2.2):
+    "*": means that the header parameter or signature's component (service) identified in the first column should not be incorporated to the signature (provided) in the corresponding level. Upper signature levels may specify other requirements. "shall not be present": means that the header parameter or signature's component shall not be incorporated to the signature. "≥ 0": The signature shall incorporate zero or more instances of the header parameter or the signature's component. "0": The signature shall not incorporate any instance of the header parameter or the signature's component.
+  plain_english: >-
+    B-B and B-T signatures should not carry rfsTst, and B-LT and B-LTA signatures do not carry rfsTst at all. Because rfsTst time-stamps refs, it goes away together with refs at the higher levels.
+  related_controls:
+    - CB-AdES-6.3-23
+
+- id: CB-AdES-6.3-26
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 42
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: time-stamp validation data service per level"
+  spec_text: >-
+    Table 14 row: Service: Incorporation of validation data for electronic time-stamps | Presence in B-B level: * | Presence in B-T level: * | Presence in B-LT level: shall be provided | Presence in B-LTA level: shall be provided | Cardinality: - | References: - | Additional requirements and notes: h, i 8.
+    Notation (clause 6.2.2):
+    "*": means that the header parameter or signature's component (service) identified in the first column should not be incorporated to the signature (provided) in the corresponding level. Upper signature levels may specify other requirements. "shall be provided": means that the service identified in the first column of the row shall be provided as further specified in the SPO-related rows. This value only appears in rows that contain requirements for services. It does not appear in rows that contain requirements for header parameters or signature's components.
+  plain_english: >-
+    B-LT and B-LTA signatures contain the validation data (certificates and revocation data) of their electronic time-stamps, while B-B and B-T signatures should not add it. The two SPO rows that follow give the ways to provide it: valData in uHeaders, or values embedded in the time-stamp token itself.
+  related_controls:
+    - CB-AdES-6.3-27
+    - CB-AdES-6.3-28
+    - CB-AdES-6.3-37
+    - CB-AdES-6.3-38
+
+- id: CB-AdES-6.3-27
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 42
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: SPO valData for time-stamp validation data per level"
+  spec_text: >-
+    Table 14 row: SPO valData | Presence in B-B level: * | Presence in B-T level: * | Presence in B-LT level: conditioned presence | Presence in B-LTA level: conditioned presence | Cardinality: ≥ 0 | References: Clause 5.3.4.
+    Notation (clause 6.2.2):
+    "*": means that the header parameter or signature's component (service) identified in the first column should not be incorporated to the signature (provided) in the corresponding level. Upper signature levels may specify other requirements. "conditioned presence": means that the incorporation to the signature of the item identified in the first column is conditioned as per the requirements referenced in column "Requirements" and requirements in specifications and clauses referenced by column "References", with the cardinality indicated in column "Cardinality". "≥ 0": The signature shall incorporate zero or more instances of the header parameter or the signature's component.
+  plain_english: >-
+    For B-LT and B-LTA, one way to provide the validation data of the time-stamps is valData elements in uHeaders, built as clause 5.3.4 says. Additional requirement i) makes this the preferred option.
+  related_controls:
+    - CB-AdES-6.3-22
+    - CB-AdES-6.3-26
+    - CB-AdES-6.3-28
+    - CB-AdES-6.3-38
+
+- id: CB-AdES-6.3-28
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 42
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: SPO time-stamp embedded validation values per level"
+  spec_text: >-
+    Table 14 row: SPO: certificate and revocation values embedded in the electronic time-stamp itself | Presence in B-B level: * | Presence in B-T level: * | Presence in B-LT level: conditioned presence | Presence in B-LTA level: conditioned presence | Cardinality: ≥ 0 | References: - | Additional requirements and notes: i.
+    Notation (clause 6.2.2):
+    "*": means that the header parameter or signature's component (service) identified in the first column should not be incorporated to the signature (provided) in the corresponding level. Upper signature levels may specify other requirements. "conditioned presence": means that the incorporation to the signature of the item identified in the first column is conditioned as per the requirements referenced in column "Requirements" and requirements in specifications and clauses referenced by column "References", with the cardinality indicated in column "Cardinality". "≥ 0": The signature shall incorporate zero or more instances of the header parameter or the signature's component.
+  plain_english: >-
+    For B-LT and B-LTA, the other way is to embed the certificates and revocation values inside the electronic time-stamp token itself. This option is allowed, but additional requirement i) says valData should be preferred.
+  related_controls:
+    - CB-AdES-6.3-26
+    - CB-AdES-6.3-27
+    - CB-AdES-6.3-38
+
+- id: CB-AdES-6.3-29
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 42
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "Table: arcTst presence per level"
+  spec_text: >-
+    Table 14 row: arcTst | Presence in B-B level: * | Presence in B-T level: * | Presence in B-LT level: * | Presence in B-LTA level: shall be present | Cardinality: ≥ 1 | References: Clause 5.3.5 | Additional requirements and notes: j, k.
+    Notation (clause 6.2.2):
+    "*": means that the header parameter or signature's component (service) identified in the first column should not be incorporated to the signature (provided) in the corresponding level. Upper signature levels may specify other requirements. "shall be present": means that the header parameter or signature's component shall be incorporated to the signature, and shall be as specified in the document referenced in column "References", further profiled with the additional requirements referenced in column "Requirements", and with the cardinality indicated in column "Cardinality". "≥ 1": The signature shall incorporate one or more instances of the header parameter or the signature's component.
+  plain_english: >-
+    B-LTA signatures carry at least one arcTst element in uHeaders, while B-B, B-T and B-LT signatures should not carry one. Before an arcTst is added, the signature holds all the validation material that additional requirement k) lists.
+  common_mistakes:
+    - >-
+      Computing the arcTst message imprint over the encoded CBOR array wrapped in a CBOR byte string. This catalogue computes the imprint over the encoded CBOR array without a byte string wrapper.
+  related_controls:
+    - CB-AdES-6.3-39
+    - CB-AdES-6.3-40
+
+# 6.3 Additional requirements a) to k) of Table 14
+
+- id: CB-AdES-6.3-30
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: "a) Generator puts the claimed UTC signing time in iat"
+  spec_text: >-
+    a) Requirement for iat. The generator shall include the claimed UTC time when the
+    signature was generated as content of the iat member of the CWT Claims header parameter.
+  plain_english: >-
+    The signer writes its claimed signing time, in UTC, as a NumericDate in the iat claim of the
+    CWT Claims signed header parameter. This time is only a claim of the signer, a trusted time
+    comes from sigTst at B-T level and above.
+  common_mistakes:
+    - Putting iat as a top level header parameter instead of inside the CWT Claims header parameter (IETF RFC 9597).
+  related_controls:
+    - CB-AdES-6.3-10
+
+- id: CB-AdES-6.3-31
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "b) sigPSt only when sigPId with the policy digest is present"
+  spec_text: >-
+    b) Requirement for sigPSt. This header parameter may be incorporated into the CB-AdES
+    signature only if the sigPId is also incorporated and it contains the digVal member with
+    the digest value of the signature policy document. Otherwise, the sigPSt shall not be
+    incorporated into the CB-AdES signature.
+  plain_english: >-
+    A sigPSt element in uHeaders is allowed only when the signed sigPId header parameter is
+    present and carries the digest of the policy document, so that the stored document can be
+    checked against it. The text says digVal, but the sigPId member of clause 5.2.7 is called
+    digAlgVal and is mandatory, so in practice the condition is that sigPId is present.
+  related_controls:
+    - CB-AdES-6.3-17
+    - CB-AdES-6.3-20
+
+- id: CB-AdES-6.3-32
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "c) Each sigTst contains only one electronic time-stamp"
+  spec_text: >-
+    c) Requirement for sigTst. Each sigTst shall contain only one electronic time-stamp.
+  plain_english: >-
+    In a baseline signature the tstTokens array of every sigTst holds exactly one TstToken. To
+    use time-stamps from several TSAs, the signer adds several sigTst elements to uHeaders.
+  common_mistakes:
+    - Putting tokens from two TSAs into one sigTst, which clause 5.3.3 allows in general but the baseline levels forbid.
+  related_controls:
+    - CB-AdES-6.3-21
+    - CB-AdES-6.3-33
+
+- id: CB-AdES-6.3-33
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "d) sigTst time-stamp created before signing certificate revocation or expiry"
+  spec_text: >-
+    d) Requirement for sigTst. The electronic time-stamp encapsulated within the sigTst shall
+    be created before the signing certificate has been revoked or has expired.
+  plain_english: >-
+    The genTime of the sigTst token lies before the notAfter date of the signing certificate and
+    before any revocation time of that certificate. A signer therefore requests the signature
+    time-stamp soon after signing, and a verifier compares genTime with the certificate status.
+  related_controls:
+    - CB-AdES-6.3-21
+    - CB-AdES-6.3-32
+
+- id: CB-AdES-6.3-34
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "e) Avoid duplicate certificate values in the signature"
+  spec_text: >-
+    e) Requirement for valData. Duplication of certificate values within the signature should
+    be avoided.
+  plain_english: >-
+    When the signer adds valData, it does not add a certificate that the signature already
+    holds, for example in x5chain or in an earlier valData. Duplicates only make the signature
+    bigger.
+  related_controls:
+    - CB-AdES-6.3-22
+    - CB-AdES-6.3-35
+
+- id: CB-AdES-6.3-35
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "f) Avoid duplicate revocation values in the signature"
+  spec_text: >-
+    f) Requirement for valData. Duplication of revocation values within the signature should
+    be avoided.
+  plain_english: >-
+    When the signer adds valData, it does not add a CRL or OCSP response that the signature
+    already holds, for example in an earlier valData. Each revocation value appears only once
+    in the whole signature.
+  related_controls:
+    - CB-AdES-6.3-22
+    - CB-AdES-6.3-34
+
+- id: CB-AdES-6.3-36
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "g) Certificate references in refs omit the kid member"
+  spec_text: >-
+    g) Requirement for refs. The references to certificates (xRefs) should not include the
+    kid member.
+  plain_english: >-
+    Each CertId in the xRefs array of refs holds the certificate digest in key 1 and does not
+    use key 2 (kid). The digest is the binding information, so kid only adds size.
+  related_controls:
+    - CB-AdES-6.3-23
+    - CB-AdES-A.1.1-07
+
+- id: CB-AdES-6.3-37
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "h) Time-stamp validation data is in valData or in the time-stamp"
+  spec_text: >-
+    h) Requirement for service "incorporation of validation data for electronic time-stamps".
+    The validation data for electronic time-stamps shall be present within the valData or
+    embedded in the electronic time-stamp itself.
+  plain_english: >-
+    At B-LT and B-LTA, the certificates and revocation data needed to validate each time-stamp
+    token (sigTst, arcTst and the others) are in the signature, in valData or inside the token.
+    A verifier must be able to validate every time-stamp from the signature alone.
+  related_controls:
+    - CB-AdES-6.3-26
+    - CB-AdES-6.3-38
+
+- id: CB-AdES-6.3-38
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "i) Time-stamp validation data preferably in valData"
+  spec_text: >-
+    i) Requirement for service "incorporation of validation data for electronic time-stamps".
+    The validation data for electronic time-stamps should be included within valData.
+  plain_english: >-
+    The preferred place for the validation data of time-stamps is valData in uHeaders.
+    Validation data embedded only in the time-stamp token is allowed, but a checker can report
+    it as a deviation from this recommendation.
+  related_controls:
+    - CB-AdES-6.3-27
+    - CB-AdES-6.3-28
+    - CB-AdES-6.3-37
+
+- id: CB-AdES-6.3-39
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: "j) An arcTst may hold time-stamps from several TSAs"
+  spec_text: >-
+    j) Requirement for arcTst. Each arcTst may contain more than one electronic time-stamp
+    issued by different TSAs.
+  plain_english: >-
+    Unlike sigTst, one arcTst container can hold several TstToken entries from different TSAs
+    over the same input. A verifier accepts an arcTst with one or more tokens.
+  related_controls:
+    - CB-AdES-6.3-29
+    - CB-AdES-6.3-32
+
+- id: CB-AdES-6.3-40
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "6.3"
+    page: 43
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: "k) All validation material is included before a new arcTst"
+  spec_text: >-
+    k) Requirement for arcTst. Before generating and incorporating a new arcTst, all the
+    validation material required for validating the CB-AdES signature shall be included. This
+    validation material shall include all the certificates and all certificate status
+    information (like CRLs or OCSP responses) required for: validating the signing certificate;
+    validating the signing certificate of any counter signature incorporated into the
+    signature; validating any attribute certificate or signed assertion present in the
+    signature; and validating the signing certificate of any previous electronic time-stamp
+    already incorporated into the signature within any CB-AdES electronic time-stamp container
+    component (including any arcTst).
+  plain_english: >-
+    Before the signer adds an arcTst, it puts into the signature (normally in valData) every
+    certificate, CRL and OCSP response needed for the signing certificate, the counter
+    signatures, attribute certificates or signed assertions, and all earlier time-stamps. The
+    new arcTst then protects this complete material, so the signature can still be validated
+    after certificates expire or algorithms weaken.
+  common_mistakes:
+    - Adding a new arcTst without first adding the validation data of the previous arcTst TSA certificate.
+  related_controls:
+    - CB-AdES-6.3-29
+    - CB-AdES-6.3-37
+
+# A.1.1 The refs CBOR map
+
+- id: CB-AdES-A.1.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 44
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: refs may reference certificates used to validate any signature
+  spec_text: >-
+    The refs CBOR map: 1) May contain references to certificate values that are used for
+    validating any digital signature present within any component of the CB-AdES signature
+    regardless the objects that they are signing (these can be, for instance, the COSE
+    signature value within the signature component itself, any counter signature of the
+    CB-AdES signature, or the digital signatures within any time-stamp token, attribute
+    certificate, signed assertion, OCSP response, or CRL, or any other digital signature),
+    without any restrictions.
+  plain_english: >-
+    The xRefs part of refs can point, by digest, to any certificate needed to validate any
+    signature inside the CB-AdES signature, including TSA, OCSP and CRL signer certificates.
+    It holds references only, the certificates themselves go in valData.
+  related_controls:
+    - CB-AdES-A.1.1-02
+
+- id: CB-AdES-A.1.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 44
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: refs does not contain the signing certificate
+  spec_text: >-
+    The refs CBOR map: 2) Shall not contain the signing certificate of the CB-AdES signature
+    itself.
+  plain_english: >-
+    No CertId in xRefs references the signing certificate, because x5t, x5ts or x5chain in the
+    protected header already binds it. A checker compares each xRefs digest with the digest of
+    the signing certificate.
+  common_mistakes:
+    - Copying the signing certificate digest from x5t into xRefs.
+  related_controls:
+    - CB-AdES-A.1.1-01
+
+- id: CB-AdES-A.1.1-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 44
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: refs may reference revocation values of those certificates
+  spec_text: >-
+    The refs CBOR map: 3) May contain the references to the revocation value(s) of the
+    certificate(s) supporting any signature present within any component of the CB-AdES
+    signature mentioned in the previous bullet.
+  plain_english: >-
+    The rRefs part of refs can point to the CRLs and OCSP responses for the certificates that
+    xRefs covers. As with xRefs, only references go here, not the values.
+
+- id: CB-AdES-A.1.1-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: No empty refs map
+  spec_text: |-
+    CB-AdES signatures shall not incorporate empty refs CBOR maps.
+
+    refs = {
+        ? 1 => xRefs,       ; xRefs: references to certificates
+        ? 2 => rRefs        ; rRefs: references to revocation data
+    }
+  plain_english: >-
+    Both keys of refs are optional in the CDDL, but a refs element in uHeaders holds at least
+    one of key 1 (xRefs) and key 2 (rRefs). A refs element that is an empty map does not
+    conform.
+
+- id: CB-AdES-A.1.1-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: No empty xRefs array
+  spec_text: |-
+    Empty xRefs shall not be incorporated.
+
+    xRefs = [+CertId]
+  plain_english: >-
+    When key 1 (xRefs) is present in refs, its array holds at least one CertId. If there is no
+    certificate to reference, the signer leaves key 1 out.
+
+- id: CB-AdES-A.1.1-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: xRefs x5t holds digest algorithm and digest of the DER certificate
+  spec_text: |-
+    Within xRefs, the x5t member (specified in IETF RFC 9360 [3], clause 2) shall identify the digest algorithm and the digest value computed on the DER-encoded certificate.
+
+    CertId = {
+        1 => COSE_CertHash, ;x5t: the digest algorithm identifier and value
+        ? 2 => int / tstr / bstr,   ;kid: optional key identifier
+        ? 3 => #6.32 (tstr) ;x5u: URI pointing to X.509 certificate
+    }
+  plain_english: >-
+    Key 1 of each CertId is a COSE_CertHash array [hashAlg, hashValue] whose hash is computed
+    over the DER bytes of the referenced certificate. A verifier finds the certificate by
+    recomputing this digest.
+  related_controls:
+    - CB-AdES-A.1.1-07
+    - CB-AdES-A.1.1-08
+
+- id: CB-AdES-A.1.1-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: CertId kid is a DER IssuerSerial in a byte string
+  spec_text: >-
+    The content of kid member should be a DER-encoded instance of type IssuerSerial type
+    defined in IETF RFC 5035 [10] wrapped in a CBOR byte string.
+  plain_english: >-
+    When key 2 (kid) of a CertId is present, it is a byte string with the DER IssuerSerial
+    (issuer name and serial number) of the certificate, and it is only a hint. Note that
+    additional requirement g) of clause 6.3 says baseline signatures should not use kid at all.
+  related_controls:
+    - CB-AdES-6.3-36
+
+- id: CB-AdES-A.1.1-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: CertId x5u indicates where the certificate can be found
+  spec_text: >-
+    The x5u member shall provide an indication of where the referenced certificate can be
+    found.
+  plain_english: >-
+    When key 3 (x5u) of a CertId is present, it is a tag 32 URI from which the referenced
+    certificate can be fetched. It is a hint only, the digest in key 1 stays the binding.
+
+- id: CB-AdES-A.1.1-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: No empty rRefs map
+  spec_text: |-
+    Empty rRefs shall not be incorporated.
+
+    rRefs = {
+        ? 1 => [+CRLRef],        ;crlRefs: array of references to CRLs
+        ? 2 => [+OCSPRef],       ;ocspRefs: array of references to OCSP responses
+        ? 3 => [+any]            ;otherRefs: array of references to OCSP responses
+    }
+  plain_english: >-
+    When key 2 (rRefs) is present in refs, its map holds at least one of crlRefs, ocspRefs or
+    otherRefs. If there is no revocation data to reference, the signer leaves key 2 out.
+
+- id: CB-AdES-A.1.1-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: crlRefs is a non-empty array of CRL references
+  spec_text: >-
+    The crlRefs member shall contain a non-empty array of references to CRLs.
+  plain_english: >-
+    When key 1 (crlRefs) of rRefs is present, its array holds at least one CRLRef map. An empty
+    array does not conform.
+  related_controls:
+    - CB-AdES-A.1.1-11
+
+- id: CB-AdES-A.1.1-11
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each crlRefs item references exactly one CRL
+  spec_text: >-
+    Each item within the CRLRefs array shall contain one reference to one CRL.
+  plain_english: >-
+    Every CRLRef in crlRefs identifies a single CRL by its digest. One item never covers
+    several CRLs together.
+  related_controls:
+    - CB-AdES-A.1.1-10
+    - CB-AdES-A.1.1-12
+
+- id: CB-AdES-A.1.1-12
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: CRLRef digAlgVal holds the digest of the DER-encoded CRL
+  spec_text: |-
+    The digAlgVal member within the crlRefs array shall contain indication of a digest algorithm, and the digest value of the DER-encoded referenced CRL wrapped in a CBOR byte string.
+
+    CRLRef = {
+        1 => DigAlgVal, ;digAlgVal: digest algorithm and value of DER-encoded CRL.
+        ? 2 => CRLId    ;crlId: identifier of the CRL
+    }
+  plain_english: >-
+    Key 1 of each CRLRef is a DigAlgVal array [hashAlg, hashValue], where hashValue is a byte
+    string with the digest of the DER bytes of the CRL. A verifier matches a CRL to its
+    reference by recomputing this digest.
+  related_controls:
+    - CB-AdES-A.1.1-11
+
+- id: CB-AdES-A.1.1-13
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: crlId may be omitted when the CRL can be inferred
+  spec_text: >-
+    The crlId member needs not to be present if the referenced CRL can be inferred from other
+    information.
+  plain_english: >-
+    Key 2 (crlId) of a CRLRef is optional when other data already tells which CRL is meant. A
+    verifier does not reject a CRLRef only because crlId is missing.
+  related_controls:
+    - CB-AdES-A.1.1-14
+
+- id: CB-AdES-A.1.1-14
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: crlId includes the CRL issuer name
+  spec_text: |-
+    The crlId member of the items within the crlRefs array shall include the name issuer in its issuer member.
+
+    CRLId = {
+        1 => bstr, ;issuer: the DER-encoded issuer of the CRL
+        2 => #6.0 (tstr),   ;issueTime: the date and time of issuance
+        ? 3 => uint,    ;number: the issuance number
+        ? 4 => #6.32 (tstr) ;uri: an URI pointing to the CRL (hint)
+    }
+  plain_english: >-
+    When crlId is present, its key 1 (issuer) is a byte string with the DER-encoded issuer Name
+    of the CRL. This is the CRL issuer, not the issuer of the certificate under check.
+  related_controls:
+    - CB-AdES-A.1.1-15
+
+- id: CB-AdES-A.1.1-15
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: crlId includes the CRL issue time
+  spec_text: >-
+    The crlId member of the items within the crlRefs array shall include the time when the
+    CRL was issued in its issueTime member.
+  plain_english: >-
+    When crlId is present, its key 2 (issueTime) is a tag 0 date and time string equal to the
+    thisUpdate time of the CRL. Use an RFC 3339 string with tag 0, not an epoch number.
+  related_controls:
+    - CB-AdES-A.1.1-14
+
+- id: CB-AdES-A.1.1-16
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: crlId may include the CRL number
+  spec_text: >-
+    The crlId member of the items within the crlRefs array may include the number of the CRL
+    in its number member.
+  plain_english: >-
+    When crlId is present, it can carry the CRL number of the referenced CRL as an unsigned
+    integer in key 3 (number). It is only a hint to find the CRL.
+
+- id: CB-AdES-A.1.1-17
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: crlId uri indicates where the CRL can be found
+  spec_text: >-
+    The crlId's uri member shall indicate one place where the referenced CRL can be found.
+  plain_english: >-
+    When key 4 (uri) of crlId is present, it is a tag 32 URI from which the referenced CRL can
+    be fetched. It is a hint only, the digest stays the binding.
+
+- id: CB-AdES-A.1.1-18
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Delta CRL references include the full set of CRLs needed
+  spec_text: >-
+    If one or more of the identified CRLs are a Delta CRL, this component shall include
+    references to the set of CRLs required to provide complete revocation lists.
+  plain_english: >-
+    When crlRefs references a delta CRL, it also references the base CRL (and any other CRLs)
+    needed to build the complete revocation list. A reference to a delta CRL alone is not
+    enough.
+
+- id: CB-AdES-A.1.1-19
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ocspRefs is a non-empty array of OCSP response references
+  spec_text: >-
+    The ocspRefs member shall contain a non-empty array of references to OCSP responses.
+  plain_english: >-
+    When key 2 (ocspRefs) of rRefs is present, its array holds at least one OCSPRef map. An
+    empty array does not conform.
+  related_controls:
+    - CB-AdES-A.1.1-20
+
+- id: CB-AdES-A.1.1-20
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each ocspRefs item references exactly one OCSP response
+  spec_text: >-
+    Each item within the ocspRefs array shall contain one reference to one OCSP response.
+  plain_english: >-
+    Every OCSPRef in ocspRefs identifies a single OCSP response. One item never covers several
+    responses together.
+  related_controls:
+    - CB-AdES-A.1.1-19
+
+- id: CB-AdES-A.1.1-21
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ocspId includes the responder identifier in a byte string
+  spec_text: |-
+    The ocspId member of the items within the ocspRefs array shall include an identifier of the responder wrapped in a CBOR byte string.
+
+    OCSPId = {
+        1 => ResponderIdChoice, ;responderChoice: a choice for identifying the responder
+        2 => #6.0 (tstr),       ;producedAt: same time as the time indicated by the ProducedAt
+                            ;field of the referenced OCSP response
+        ? 3 => #6.32 (tstr) ;uri: an URI pointing to the OCSP response (hint)
+    }
+
+    ResponderIdChoice = (
+        1 => bstr //    ;responderIdByName: the name of the responder wrapped in a CBOR byte string
+        2 => bstr   ;responderIdByKey: the key of the responder wrapped in a CBOR byte string
+    )
+  plain_english: >-
+    Key 1 (responderChoice) of each ocspId identifies the OCSP responder with exactly one of
+    responderIdByName (label 1) or responderIdByKey (label 2), each a byte string. Which one is
+    used depends on how the OCSP response itself identifies its responder.
+  related_controls:
+    - CB-AdES-A.1.1-22
+    - CB-AdES-A.1.1-23
+
+- id: CB-AdES-A.1.1-22
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: responderIdByKey used when the responder is identified by key hash
+  spec_text: >-
+    If the identifier is the digest of the server's public key computed as mandated in IETF
+    RFC 6960 [14], the member responderIdByKey shall be present.
+  plain_english: >-
+    When the OCSP response identifies its responder byKey (the SHA-1 hash of the responder
+    public key), the reference uses responderIdByKey. The choice in the reference matches the
+    ResponderID choice in the OCSP response.
+  related_controls:
+    - CB-AdES-A.1.1-21
+    - CB-AdES-A.1.1-24
+
+- id: CB-AdES-A.1.1-23
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 45
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: responderIdByName used when the responder is identified by name
+  spec_text: >-
+    If the identifier is the DER-encoded name of the responder, the member responderIdByName
+    shall be present.
+  plain_english: >-
+    When the OCSP response identifies its responder byName, the reference uses
+    responderIdByName with the DER-encoded Name in a byte string. The choice in the reference
+    matches the ResponderID choice in the OCSP response.
+  related_controls:
+    - CB-AdES-A.1.1-21
+
+- id: CB-AdES-A.1.1-24
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 46
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: byKey member holds the base64 of the DER-encoded byKey field
+  spec_text: >-
+    If the responder is identified by the digest of the server's public key computed as
+    mandated in IETF RFC 6960 [14], then the base64 [17] encoding of the DER-encoded of byKey
+    field specified in IETF RFC 6960 [14] shall appear within the responderID's byKey member.
+  plain_english: >-
+    For a responder identified by key hash, the reference carries the DER-encoded byKey field
+    of the OCSP response. The text asks for its base64 form, which looks carried over from JAdES
+    and conflicts with the bstr type of responderIdByKey in the CDDL, so implementations should
+    agree on raw bytes or base64 before relying on this rule.
+  related_controls:
+    - CB-AdES-A.1.1-22
+
+- id: CB-AdES-A.1.1-25
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 46
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ocspId includes the producedAt generation time
+  spec_text: >-
+    The ocspId member of the items within the ocspRefs array shall include the generation time
+    of the OCSP response in its producedAt member.
+  plain_english: >-
+    Key 2 (producedAt) of each ocspId is a tag 0 date and time string with the generation time
+    of the referenced OCSP response. It is mandatory in the CDDL.
+  related_controls:
+    - CB-AdES-A.1.1-26
+
+- id: CB-AdES-A.1.1-26
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 46
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: producedAt equals the ProducedAt field of the OCSP response
+  spec_text: >-
+    The value in ocspId's producedAt member shall indicate the same time as the time
+    indicated by the ProducedAt field of the referenced OCSP response.
+  plain_english: >-
+    The producedAt value in the reference is the same instant as producedAt in the
+    BasicOCSPResponse that it references. A checker compares the two times after it finds the
+    response by digest.
+  related_controls:
+    - CB-AdES-A.1.1-25
+
+- id: CB-AdES-A.1.1-27
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 46
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: ocspId uri indicates where the OCSP response can be found
+  spec_text: >-
+    The ocspId's uri member shall indicate one place where the referenced OCSP response can be
+    found.
+  plain_english: >-
+    When key 3 (uri) of ocspId is present, it is a tag 32 URI from which the stored OCSP
+    response can be fetched. It is not the address of the OCSP service.
+  common_mistakes:
+    - Putting the OCSP responder service URL (from the AIA extension) in uri instead of the location of the stored response.
+
+- id: CB-AdES-A.1.1-28
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 46
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: OCSPRef digAlgVal holds the digest of the DER OCSPResponse
+  spec_text: |-
+    The digAlgVal member within the ocspRefs array shall contain indication of a digest algorithm, and the digest value of the DER-encoded OCSPResponse field defined in IETF RFC 6960 [14], wrapped in a CBOR byte string.
+
+    OCSPRef = {
+        1 => DigAlgVal, ;digAlgVal: digest algorithm and value of the OCSP response
+        2 => OCSPId ;ocspId: identifier of the OCSP response
+    }
+  plain_english: >-
+    Key 1 of each OCSPRef is a DigAlgVal array [hashAlg, hashValue], where hashValue is the
+    digest of the DER bytes of the complete OCSPResponse. Hashing only the BasicOCSPResponse
+    gives a different value and the reference does not match.
+  common_mistakes:
+    - Hashing the BasicOCSPResponse instead of the complete DER OCSPResponse.
+
+- id: CB-AdES-A.1.1-29
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 46
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: otherRefs may reference alternative forms of validation data
+  spec_text: >-
+    References to alternative forms of validation data may be included in this component
+    making use of the otherRefs member, a sequence whose items may contain any kind of
+    information.
+  plain_english: >-
+    Key 3 (otherRefs) of rRefs can hold references to other kinds of revocation data, with any
+    content. A verifier that does not understand these items can ignore them.
+
+- id: CB-AdES-A.1.1-30
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.1"
+    page: 46
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: With valData or arcTst, all referenced data is present in the signature
+  spec_text: >-
+    If at least one of the following: valData or the arcTst, is incorporated into the
+    signature, all the certificates and validation data referenced in refs shall be present
+    elsewhere in the signature.
+  plain_english: >-
+    Once a signature has valData or arcTst, every certificate and revocation value that refs
+    references is also present as a value, normally in valData. A checker resolves each digest
+    in refs against the values in the signature.
+
+# A.1.2.1.1 The sigRTst CBOR map: General
+
+- id: CB-AdES-A.1.2.1.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.2.1.1"
+    page: 47
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigRTst time-stamps the signature value, sigTst and references
+  spec_text: >-
+    The sigRTst CBOR map shall encapsulate electronic time-stamps on the COSE signature value,
+    the signature time-stamp, if present, and the CB-AdES components containing references to
+    validation data.
+  plain_english: >-
+    A sigRTst element in uHeaders is a time-stamp container whose tokens cover the COSE signature
+    value together with any sigTst and the refs element. It protects the references to
+    validation data at the B-B and B-T levels.
+  related_controls:
+    - CB-AdES-A.1.2.1.1-02
+
+- id: CB-AdES-A.1.2.1.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.2.1.1"
+    page: 47
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigRTst contains a time-stamp over signature value, sigTst and refs
+  spec_text: |-
+    sigRTst = tstContainer
+
+    This CBOR map shall contain an electronic time-stamp that time-stamps the member encapsulating the COSE signature value, and the following components when they are present: sigTst, and refs.
+  plain_english: >-
+    sigRTst uses the tstContainer type, and its token message imprint covers the signature
+    value plus every sigTst and refs element in uHeaders. Clause A.1.2.1.2 gives the exact
+    imprint input.
+  related_controls:
+    - CB-AdES-A.1.2.1.2-01
+
+- id: CB-AdES-A.1.2.1.1-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.2.1.1"
+    page: 47
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: No sigRTst without refs
+  spec_text: >-
+    If the component refs is not present, the sigRTst CBOR map shall not be generated.
+  plain_english: >-
+    A signer adds sigRTst only when uHeaders holds a refs element. A checker flags a sigRTst in
+    a signature without refs.
+
+# A.1.2.1.2 Computation of the message imprint (sigRTst)
+
+- id: CB-AdES-A.1.2.1.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.2.1.2"
+    page: 47
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigRTst message imprint input is computed with the listed steps
+  spec_text: |-
+    For computing the input to the message imprint, the following steps listed below shall be performed:
+    1) Initialize an empty CBOR array.
+    2) Add the CBOR byte string in the signature component.
+    3) If the CB-AdES signature is built on the COSE_Sign structure, take those elements in the uHeaders header parameter from the signer layer in the order that they appear within uHeaders, and add them to the CBOR array:
+    - sigTst if it is present;
+    - refs if it is present.
+    If the signer layer does not have any of those uHeaders header parameters, add a zero-length CBOR byte string.
+    4) If the CB-AdES signature is built on the COSE_Sign1 structure, take those elements in the uHeaders header parameter from the body layer in the order that they appear within uHeaders, and add them to the CBOR array:
+    - sigTst if it is present;
+    - refs if it is present.
+    If the signer layer does not have any of those uHeaders header parameters, add a zero-length CBOR byte string.
+    5) Encode the generated CBOR array in a CBOR byte string.
+  plain_english: >-
+    The imprint input is a CBOR array that starts with the signature value byte string, then
+    holds the sigTst and refs elements in their uHeaders order (or one empty byte string when
+    there are none), and the array encoding is wrapped in a byte string. Step 4 says "signer
+    layer" for COSE_Sign1, which has only a body layer, so read it as the body layer.
+  common_mistakes:
+    - Re-encoding the sigTst and refs elements instead of copying their received bytes, which changes the imprint when the original encoding was not deterministic.
+  related_controls:
+    - CB-AdES-A.1.2.1.1-02
+
+# A.1.2.2.1 The rfsTst CBOR map: Semantics and syntax
+
+- id: CB-AdES-A.1.2.2.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.2.2.1"
+    page: 48
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: rfsTst time-stamps sigTst and the references
+  spec_text: >-
+    The rfsTst CBOR map shall encapsulate electronic time-stamps on the signature time-stamp,
+    if present, and the CB-AdES components containing references to validation data.
+  plain_english: >-
+    An rfsTst element in uHeaders is a time-stamp container whose tokens cover any sigTst and the
+    refs element, but not the signature value. This is the difference from sigRTst.
+  related_controls:
+    - CB-AdES-A.1.2.2.1-02
+
+- id: CB-AdES-A.1.2.2.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.2.2.1"
+    page: 48
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: rfsTst contains a time-stamp over sigTst and refs
+  spec_text: |-
+    rfsTst = tstContainer
+
+    This CBOR map shall contain an electronic time-stamp that time-stamps the member encapsulating the following components when they are present: sigTst, and refs.
+  plain_english: >-
+    rfsTst uses the tstContainer type, and its token message imprint covers every sigTst and
+    refs element in uHeaders. Clause A.1.2.2.2 gives the exact imprint input.
+  related_controls:
+    - CB-AdES-A.1.2.2.2-01
+
+- id: CB-AdES-A.1.2.2.1-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.2.2.1"
+    page: 48
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: No rfsTst without refs
+  spec_text: >-
+    If the component refs is not present, the rfsTst CBOR map shall not be generated.
+  plain_english: >-
+    A signer adds rfsTst only when uHeaders holds a refs element. A checker flags an rfsTst in a
+    signature without refs.
+
+# A.1.2.2.2 Computation of the message imprint (rfsTst)
+
+- id: CB-AdES-A.1.2.2.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "A.1.2.2.2"
+    page: 48
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: rfsTst message imprint input is computed with the listed steps
+  spec_text: |-
+    For computing the input to the message imprint, the following steps listed below shall be performed:
+    1) Initialize an empty CBOR array.
+    2) If the CB-AdES signature is built on the COSE_Sign structure, take those elements in the uHeaders header parameter from the signer layer in the order that they appear within uHeaders, and add them to the CBOR array:
+    - sigTst if it is present;
+    - refs if it is present.
+    If the signer layer does not have any of those uHeaders header parameters, add a zero-length CBOR byte string.
+    3) If the CB-AdES signature is built on the COSE_Sign1 structure, take those elements in the uHeaders header parameter from the body layer in the order that they appear within uHeaders, and add them to the CBOR array:
+    - sigTst if it is present;
+    - refs if it is present.
+    If the signer layer does not have any of those uHeaders header parameters, add a zero-length CBOR byte string.
+    4) Encode the generated CBOR array in a CBOR byte string.
+  plain_english: >-
+    The imprint input is a CBOR array with the sigTst and refs elements in their uHeaders order
+    (or one empty byte string when there are none), and the array encoding is wrapped in a byte
+    string. Step 3 says "signer layer" for COSE_Sign1, which has only a body layer, so read it as
+    the body layer.
+  common_mistakes:
+    - Re-encoding the sigTst and refs elements instead of copying their received bytes, which changes the imprint when the original encoding was not deterministic.
+  related_controls:
+    - CB-AdES-A.1.2.2.1-02
+
+# Annex E (normative): Alternative mechanisms for long term availability and
+# integrity of validation data. Annex E has no numbered subclause, so its id uses E.0.
+
+- id: CB-AdES-E.0-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "E"
+    page: 53
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Alternative long term mechanisms specify syntax, coverage and coexistence
+  spec_text: >-
+    If such a mechanism is incorporated using an unsigned component into the signature, then
+    for this mechanism, all the following shall be specified: 1) the clear specification of the
+    semantics and syntax of the component including its unique identifier; 2) the strategy of
+    how this mechanism guarantees that all necessary parts of the signature are protected by
+    this component; and 3) the strategy of how to handle signatures containing components
+    defined in the present document.
+  plain_english: >-
+    A party that adds its own long term preservation component to uHeaders, instead of arcTst,
+    publishes its identifier, syntax and semantics, explains what it protects, and explains how
+    it works next to the CB-AdES components. Without such a specification other verifiers
+    cannot process the component.

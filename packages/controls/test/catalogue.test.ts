@@ -66,6 +66,7 @@ describe('canonical controls catalogue', () => {
     ]);
     const stray = controls.filter(
       (c) =>
+        c.module === 'eaa-conformance' &&
         c.spec_source.clause.startsWith('4.') &&
         !allowedSection4Clauses.has(c.spec_source.clause),
     );

@@ -11,3 +11,4 @@ deploy/helm
 *.log
 .DS_Store
 .env*
+**/.venv

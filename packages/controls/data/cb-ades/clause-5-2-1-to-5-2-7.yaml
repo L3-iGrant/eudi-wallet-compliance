@@ -1,0 +1,1784 @@
+# CB-AdES controls catalogue.
+# Source: ETSI TS 119 152-1 V1.1.1 (2026-03), clause 5.2 "New signed header
+# parameters", clauses 5.2.1 to 5.2.7 (PDF pages 17 to 24):
+#   5.2.1 labels and tags, 5.2.2 x5ts, 5.2.3 srCms, 5.2.4 sigPl, 5.2.5 srAts,
+#   5.2.6 adoTst, 5.2.7 sigPId (5.2.7.1 and 5.2.7.2).
+# There is no normative text directly under the 5.2 heading.
+# spec_text is verbatim from the published PDF. Clause 5.2.8 (sigD) is in
+# another file.
+
+# 5.2.1 Labels and tags of the signed header parameters
+
+- id: CB-AdES-5.2.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.1"
+    page: 17
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Clause 5.2 header parameters are in the protected header map
+  spec_text: >-
+    Clause 5.2 specifies a number of signed header parameters. All of them
+    shall be part of the protected headers map when present.
+  plain_english: >-
+    When a signature contains x5ts, srCms, sigPl, srAts, adoTst, sigPId or
+    sigD, put it in the protected header map, so that the signature value
+    covers it. One of these parameters in the unprotected header map does not
+    conform.
+  common_mistakes:
+    - Putting a clause 5.2 parameter in the unprotected header map, where the
+      signature value does not protect it.
+    - Re-encoding the protected header of a received signature (for example
+      into deterministic CBOR) during augmentation. Keep the received bytes
+      exactly, or the signature value no longer verifies.
+  related_controls:
+    - CB-AdES-5.2.1-02
+
+- id: CB-AdES-5.2.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.1"
+    page: 17
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Clause 5.2 header parameters use integer labels
+  spec_text: |-
+    All of them shall be identified by a label in the corresponding CBOR map that shall be an integer.
+
+    x5ts_l = 261
+    srCms_l = 262
+    sigPl_l = 263
+    srAts_l = 264
+    adoTst_l = 265
+    sigPId_l = 266
+    sigD_l = 267
+  plain_english: >-
+    Each of these header parameters uses an integer map key, from 261 (x5ts)
+    to 267 (sigD) as Table 1 gives. A text string key such as "x5ts" does not
+    identify the CB-AdES parameter.
+  common_mistakes:
+    - Using the parameter name as a text string key (for example "sigPId")
+      instead of the integer label.
+  related_controls:
+    - CB-AdES-5.2.1-01
+
+# 5.2.2 The x5ts (X.509 certificates Thumbprints) header parameter
+
+- id: CB-AdES-5.2.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.2"
+    page: 17
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: x5ts is a signed header parameter that qualifies the signature
+  spec_text: >-
+    The x5ts header parameter shall be a signed header parameter that
+    qualifies the signature.
+  plain_english: >-
+    x5ts goes in the protected header, so the signature value covers it. It
+    qualifies the signature as a whole, because it binds the signing
+    certificate and its certification path to the signature.
+
+- id: CB-AdES-5.2.2-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.2"
+    page: 17
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: x5ts label is the integer 261
+  spec_text: >-
+    Its label shall be 261.
+  plain_english: >-
+    Encode the x5ts map key as the integer 261 in the protected header map. A
+    verifier looks for key 261 to find the certificate references.
+
+- id: CB-AdES-5.2.2-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.2"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: x5ts holds two or more certificate hash references of the signing certificate path
+  spec_text: |-
+    The x5ts header parameter shall contain several references of certificates within the certification path of the signing certificate, each one formed by the identifier of a digest algorithm and the digest value of the referenced certificate.
+
+    x5ts = [2*x5t: COSE_CertHash]
+  plain_english: >-
+    x5ts is a CBOR array of at least two COSE_CertHash entries, each a
+    [hashAlg, hashValue] pair over one certificate of the signing certificate
+    path. To reference only the signing certificate, use x5t (label 34)
+    instead.
+  common_mistakes:
+    - Using x5ts with only one entry. The CDDL needs at least two; use x5t
+      for a single certificate.
+  related_controls:
+    - CB-AdES-5.2.2-04
+    - CB-AdES-5.2.2-06
+
+- id: CB-AdES-5.2.2-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.2"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: First x5ts reference is the signing certificate
+  spec_text: >-
+    The first reference within the x5ts header parameter shall be the
+    reference of the signing certificate.
+  plain_english: >-
+    Element 0 of the x5ts array is the hash of the signing certificate, and
+    the references to CA certificates come after it. A verifier uses the first
+    entry to find and check the signing certificate.
+  common_mistakes:
+    - Ordering the references root CA first, as some certificate path
+      exports do.
+  related_controls:
+    - CB-AdES-5.2.2-03
+
+- id: CB-AdES-5.2.2-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.2"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: x5ts contains only certificate references
+  spec_text: >-
+    The x5ts header parameter shall not contain any other information.
+  plain_english: >-
+    Every element of x5ts is a certificate hash reference and nothing else. Do
+    not add other items, such as URLs or issuer names, to the array or to its
+    elements.
+
+- id: CB-AdES-5.2.2-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.2"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each x5ts entry follows RFC 9360 x5t as profiled in clause 5.1.7
+  spec_text: >-
+    Each x5t component of x5ts shall have the semantics and syntax specified
+    in IETF RFC 9360 [3], clause 2 and further profiled in clause 5.1.7 of the
+    present document.
+  plain_english: >-
+    Each entry is a COSE_CertHash, a two-element array of a digest algorithm
+    identifier and the digest over the DER-encoded certificate. Clause 5.1.7
+    adds that the identifier is a digest algorithm from the IANA COSE
+    Algorithms registry, for example -16 for SHA-256.
+  common_mistakes:
+    - Using a signature algorithm identifier, such as -7 (ES256), as the hash
+      algorithm.
+    - Hashing the PEM text of the certificate instead of its DER encoding.
+  related_controls:
+    - CB-AdES-5.2.2-03
+
+- id: CB-AdES-5.2.2-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.2"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Protected header has x5t, x5ts or x5chain to protect the signing certificate
+  spec_text: >-
+    A CB-AdES signature shall have at least one of the following header
+    parameters in the protected headers map: x5t, x5ts, or x5chain (specified
+    in IETF RFC 9360 [3], clause 2 and further profiled in clause 5.1.8 of the
+    present document) for protecting the signing certificate with the
+    signature.
+  plain_english: >-
+    The signature must protect the signing certificate, by a certificate hash
+    (x5t or x5ts) or by the certificate itself (x5chain) in the protected
+    header. An x5chain that is only in the unprotected header (uHeaders) does
+    not meet this rule.
+  common_mistakes:
+    - Putting x5chain only in the unprotected header, with no x5t or x5ts in
+      the protected header.
+  related_controls:
+    - CB-AdES-5.2.2-03
+
+- id: CB-AdES-5.2.2-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.2"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In COSE_Sign, x5ts is at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign signature, put x5ts in the protected header of the
+    COSE_Signature of the signer, not in the protected header of the COSE_Sign
+    body. A COSE_Sign1 signature has only one layer, so the rule has no extra
+    effect there.
+  common_mistakes:
+    - Putting the parameter in the COSE_Sign body headers, where it is not
+      bound to one signer.
+
+# 5.2.3 The srCms (signer commitments) header parameter
+
+- id: CB-AdES-5.2.3-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.3"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srCms is a signed header parameter that qualifies the COSE Payload
+  spec_text: >-
+    The srCms header parameter shall be a signed header parameter that
+    qualifies the COSE Payload.
+  plain_english: >-
+    srCms goes in the protected header, so the signature value covers it. It
+    qualifies the signed data, because it states what the signer commits to
+    about the COSE Payload.
+  common_mistakes:
+    - Treating srCms as mandatory. It is optional.
+
+- id: CB-AdES-5.2.3-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.3"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srCms label is the integer 262
+  spec_text: >-
+    Its label shall be 262.
+  plain_english: >-
+    Encode the srCms map key as the integer 262 in the protected header map.
+    A verifier looks for key 262 to find the signer commitments.
+
+- id: CB-AdES-5.2.3-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.3"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srCms indicates the commitment of the signer
+  spec_text: >-
+    The srCms header parameter shall indicate the commitment made by the
+    signer when signing.
+  plain_english: >-
+    Use srCms to state the commitment of the signer, for example proof of
+    origin or proof of approval. A verifier can show this commitment or check
+    it against what a signature policy allows.
+  related_controls:
+    - CB-AdES-5.2.3-04
+
+- id: CB-AdES-5.2.3-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.3"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srCms expresses the commitment type with a URI
+  spec_text: >-
+    The srCms header parameter shall express the commitment type with a URI.
+  plain_english: >-
+    Identify each commitment type by a URI, for example one of the ETSI TS
+    119 172-1 commitment type URIs that Annex C lists. Do not use a free text
+    label as the commitment type.
+  related_controls:
+    - CB-AdES-5.2.3-07
+
+- id: CB-AdES-5.2.3-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.3"
+    page: 18
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srCms may contain qualifiers of the commitment
+  spec_text: >-
+    The srCms header parameter may contain a sequence of qualifiers providing
+    more information about the commitment.
+  plain_english: >-
+    A commitment can have qualifiers in the optional commQuals member (key 2)
+    that give more detail. No commitment type of ETSI TS 119 172-1 Annex B
+    defines qualifiers, so most signatures do not include commQuals.
+  related_controls:
+    - CB-AdES-5.2.3-06
+
+- id: CB-AdES-5.2.3-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.3"
+    page: 18
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each srCms array element indicates one commitment
+  spec_text: |-
+    srCms = [+SrCm]
+    SrCm = {
+        1 => oId,   ;commId the commitment identifier: an oId data type
+        ? 2 => [+any]   ;commQuals: qualifiers
+    }
+
+    Each element of the srCms CBOR array shall indicate one commitment made by the signer, which may be further qualified.
+  plain_english: >-
+    srCms is a non-empty CBOR array, and each SrCm map in it holds one
+    commitment in commId (key 1) with optional commQuals (key 2). To express
+    two commitments, add two SrCm maps.
+  common_mistakes:
+    - Encoding srCms as one SrCm map instead of an array of SrCm maps.
+  related_controls:
+    - CB-AdES-5.2.3-05
+    - CB-AdES-5.2.3-07
+
+- id: CB-AdES-5.2.3-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.3"
+    page: 19
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: commId id member is a URI that identifies one commitment
+  spec_text: >-
+    The commId member of the SrCm CBOR map is an instance of oId type (a CBOR
+    map), which is specified in clause 5.4.1 of the present document. The id
+    member of oId shall have a URI as value, uniquely identifying one
+    commitment made by the signer.
+  plain_english: >-
+    commId is an oId map (clause 5.4.1) whose id member is a URI that names
+    exactly one commitment type. Use a stable, published URI so that verifiers
+    can interpret the commitment.
+  related_controls:
+    - CB-AdES-5.2.3-04
+    - CB-AdES-5.2.3-06
+
+- id: CB-AdES-5.2.3-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.3"
+    page: 19
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In COSE_Sign, srCms is at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign signature, put srCms in the protected header of the
+    COSE_Signature of the signer, not in the protected header of the COSE_Sign
+    body. Each signer then states its own commitments.
+
+# 5.2.4 The sigPl (signature production place) header parameter
+
+- id: CB-AdES-5.2.4-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.4"
+    page: 19
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPl is a signed header parameter that qualifies the signer
+  spec_text: >-
+    The sigPl header parameter shall be a signed header parameter that
+    qualifies the signer.
+  plain_english: >-
+    sigPl goes in the protected header, so the signature value covers it. It
+    qualifies the signer, because it tells where the signer claims to be when
+    it produced the signature.
+
+- id: CB-AdES-5.2.4-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.4"
+    page: 19
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPl label is the integer 263
+  spec_text: >-
+    Its label shall be 263.
+  plain_english: >-
+    Encode the sigPl map key as the integer 263 in the protected header map.
+    A verifier looks for key 263 to find the signature production place.
+
+- id: CB-AdES-5.2.4-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.4"
+    page: 19
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPl specifies an address of the signer at a geographical location
+  spec_text: >-
+    The sigPl header parameter shall specify an address associated with the
+    signer at a particular geographical (e.g. city) location.
+  plain_english: >-
+    sigPl is a postal address style description of the place where the
+    signer produced the signature, for example a city and a country. It is a
+    claim of the signer, not a proof of location.
+
+- id: CB-AdES-5.2.4-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.4"
+    page: 19
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPl has at least one member
+  spec_text: |-
+    sigPl = {
+            ? 1 => tstr,           ; addressCountry
+            ? 2 => tstr,           ; addressLocality
+            ? 3 => tstr,           ; addressRegion
+            ? 4 => tstr,           ; postOfficeBoxNumber
+            ? 5 => tstr,           ; postalCode
+            ? 6 => tstr,           ; streetAddress
+    }
+
+    The sigPl header parameter shall have at least one of its members.
+  plain_english: >-
+    sigPl is a CBOR map with integer keys 1 to 6 (addressCountry,
+    addressLocality, addressRegion, postOfficeBoxNumber, postalCode,
+    streetAddress), and each value is a text string. An empty map does not
+    conform, so include at least one member or omit sigPl.
+  common_mistakes:
+    - Using the schema.org text names (for example "addressCountry") as map
+      keys instead of the integer keys 1 to 6.
+    - Writing an empty sigPl map when no place is configured, instead of
+      omitting the parameter.
+  related_controls:
+    - CB-AdES-5.2.4-05
+
+- id: CB-AdES-5.2.4-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.4"
+    page: 19
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: addressCountry is a country name or an ISO 3166-1 alpha-2 code
+  spec_text: >-
+    The addressCountry member shall contain may contain either the name of the
+    country or its two-letter ISO 3166-1 [i.14] alpha-2 country code.
+  plain_english: >-
+    Put either the name of the country or its ISO 3166-1 alpha-2 code (for
+    example "DE") in addressCountry (key 1). The published sentence says
+    "shall contain may contain", and this catalogue reads the limit to these
+    two forms as mandatory.
+  related_controls:
+    - CB-AdES-5.2.4-04
+
+- id: CB-AdES-5.2.4-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.4"
+    page: 20
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In COSE_Sign, sigPl is at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign signature, put sigPl in the protected header of the
+    COSE_Signature of the signer, not in the protected header of the COSE_Sign
+    body. Each signer then states its own production place.
+
+# 5.2.5 The srAts (signer attributes) header parameter
+
+- id: CB-AdES-5.2.5-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 20
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srAts is a signed header parameter that qualifies the signer
+  spec_text: >-
+    The srAts header parameter shall be a signed header parameter that
+    qualifies the signer.
+  plain_english: >-
+    srAts goes in the protected header, so the signature value covers it. It
+    qualifies the signer, because it carries attributes of the signer such as
+    a role.
+
+- id: CB-AdES-5.2.5-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 20
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srAts label is the integer 264
+  spec_text: >-
+    Its label shall be 264.
+  plain_english: >-
+    Encode the srAts map key as the integer 264 in the protected header map.
+    A verifier looks for key 264 to find the signer attributes.
+
+- id: CB-AdES-5.2.5-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 20
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srAts encapsulates signer attributes
+  spec_text: |-
+    The srAts header parameter shall encapsulate signer attributes (e.g. role).
+
+    srAts = {
+        ? 1 => CertifiedAttrs, ;certified: Certified signer attributes
+        ? 2 => AttrArrays, ; signedAssertions: Signed assertions for signer
+        ? 3 => AttrArrays   ; claimed: Claimed signer attributes
+    }
+  plain_english: >-
+    srAts is a CBOR map that carries attributes of the signer, such as a role,
+    in up to three members: certified (key 1), signedAssertions (key 2) and
+    claimed (key 3). Use it only for attributes of the signer, not for data
+    about the signed content.
+  related_controls:
+    - CB-AdES-5.2.5-04
+    - CB-AdES-5.2.5-12
+
+- id: CB-AdES-5.2.5-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 20
+  requirement_level: may
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srAts may hold claimed, certified or third party signed attributes
+  spec_text: |-
+    This header parameter may encapsulate the following types of attributes:
+    - attributes claimed by the signer;
+    - attributes certified in attribute certificates issued by an Attribute Authority; or/and
+    - assertions signed by a third party.
+  plain_english: >-
+    The signer can include claimed attributes, attribute certificates from an
+    Attribute Authority, assertions signed by a third party, or a combination
+    of them. Each type has its own member in the srAts map, so a verifier can
+    tell how strong each attribute is.
+  related_controls:
+    - CB-AdES-5.2.5-03
+
+- id: CB-AdES-5.2.5-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 20
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srAts certified member is a non-empty array
+  spec_text: |-
+    CertifiedAttrs = [ + CertifiedAttr]
+
+    The certified member shall contain a non-empty array of certified attributes
+  plain_english: >-
+    When the certified member (key 1) is present, it is a CBOR array with at
+    least one certified attribute. Omit the member instead of writing an empty
+    array.
+  related_controls:
+    - CB-AdES-5.2.5-06
+
+- id: CB-AdES-5.2.5-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 20
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each certified attribute is an X.509 attribute certificate or another attribute certificate
+  spec_text: |-
+    CertifiedAttr = {CertifiedAttrChoice}
+
+    CertifiedAttrChoice = (
+        1 => pkiObj // ;x509AttrCert: encapsulates a X.509 attribute certificate
+        2 => pkiObj     ; otherAttrCert: encapsulates another type of attribute certificate
+    )
+
+    The certified member shall contain a non-empty array of certified attributes, which shall be one of the following:
+    - the DER-encoded X.509 attribute certificates conformant to Recommendation ITU-T X.509 [11] issued to the signer, within the x509AttrCert member; or
+    - attribute certificates (issued, in consequence, by Attribute Authorities) in different syntax than the one specified in Recommendation ITU-T X.509 [11], within the otherAttrCert member.
+  plain_english: >-
+    Each certified attribute is a one-entry map: key 1 (x509AttrCert) holds a
+    DER-encoded X.509 attribute certificate issued to the signer, and key 2
+    (otherAttrCert) holds an attribute certificate in another syntax. Both
+    values use the pkiObj type.
+  common_mistakes:
+    - Putting the public key certificate of the signer in x509AttrCert
+      instead of an attribute certificate.
+  related_controls:
+    - CB-AdES-5.2.5-05
+
+- id: CB-AdES-5.2.5-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srAts signedAssertions member is a non-empty array of third party assertions
+  spec_text: >-
+    The signedAssertions member shall contain a non-empty array of assertions
+    signed by a third party.
+  plain_english: >-
+    When signedAssertions (key 2) is present, it is a non-empty array of
+    assertions that a third party signed about the signer, for example a
+    verifiable credential serialised in CBOR. Omit the member when there is no
+    signed assertion.
+  related_controls:
+    - CB-AdES-5.2.5-09
+
+- id: CB-AdES-5.2.5-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: srAts claimed member is a non-empty array of attributes claimed by the signer
+  spec_text: >-
+    The claimed member shall contain a non-empty array of attributes claimed
+    by the signer but neither certified by an Attribute Authority, nor signed
+    by any entity issuing assertions.
+  plain_english: >-
+    When claimed (key 3) is present, it is a non-empty array of attributes
+    that only the signer states, with no attribute certificate and no third
+    party signature. Put certified attributes and signed assertions in their
+    own members.
+  related_controls:
+    - CB-AdES-5.2.5-09
+
+- id: CB-AdES-5.2.5-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: signedAssertions and claimed are AttrArrays of NotCertifiedItem arrays
+  spec_text: |-
+    AttrArrays = [+NotCertifiedItem]
+
+    label = int / tstr
+    value = any
+
+    NotCertifiedItem = [
+        mediaType : tstr,         ;String identifying the media type of claimed attributes or signed
+                                  ;assertions
+            *label => any     the not certified item
+    ]
+
+    Both the signedAssertions and the claimed members shall be instances of AttrArrays type. Each instance of this type shall be a CBOR array whose elements are instances of NotCertifiedItem CBOR array.
+  plain_english: >-
+    signedAssertions and claimed both have the AttrArrays type, a CBOR array
+    whose elements are NotCertifiedItem arrays. One AttrArrays value can thus
+    hold items of different media types.
+  related_controls:
+    - CB-AdES-5.2.5-07
+    - CB-AdES-5.2.5-08
+    - CB-AdES-5.2.5-10
+    - CB-AdES-5.2.5-11
+
+- id: CB-AdES-5.2.5-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: NotCertifiedItem starts with a mediaType text string
+  spec_text: |-
+    Each instance of NotCertifiedItem shall contain two elements, whose contents are specified below:
+
+    a) The mediaType shall contain a string identifying the media type of the signed assertions or the claimed attributes present in qVals member.
+  plain_english: >-
+    The first element of each NotCertifiedItem array is mediaType, a text
+    string with the media type of the attribute values, for example
+    "application/json". The prose speaks of two elements (mediaType and
+    qVals) but the CDDL differs. This catalogue follows the CDDL.
+  common_mistakes:
+    - Encoding NotCertifiedItem as a CBOR map with mediaType and qVals keys.
+      The CDDL defines a CBOR array.
+  related_controls:
+    - CB-AdES-5.2.5-09
+    - CB-AdES-5.2.5-11
+
+- id: CB-AdES-5.2.5-11
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: NotCertifiedItem carries at least one attribute or assertion value
+  spec_text: >-
+    b) The qVals member, which shall be a CBOR array of at least one item. The
+    elements of qVals CBOR array shall be the values of the signed assertions
+    or the claimed attributes encoded as indicated within the encoding member.
+  plain_english: >-
+    After mediaType, a NotCertifiedItem carries at least one value of a signed
+    assertion or claimed attribute, encoded in the form that mediaType names.
+    The prose refers to a qVals array and an "encoding member" that the CDDL
+    does not define, so follow the CDDL for the bytes and use mediaType to
+    interpret each value.
+  related_controls:
+    - CB-AdES-5.2.5-09
+    - CB-AdES-5.2.5-10
+
+- id: CB-AdES-5.2.5-12
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer]
+  evidence_type: [cb-ades-signature]
+  short_title: Signers do not generate an empty srAts
+  spec_text: >-
+    Empty srAts header parameters shall not be generated.
+  plain_english: >-
+    Do not add an srAts parameter that is an empty map. When the signer has no
+    attributes to include, omit the parameter.
+  related_controls:
+    - CB-AdES-5.2.5-03
+
+- id: CB-AdES-5.2.5-13
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.5"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In COSE_Sign, srAts is at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign signature, put srAts in the protected header of the
+    COSE_Signature of the signer, not in the protected header of the COSE_Sign
+    body. Each signer then carries its own attributes.
+
+# 5.2.6 The adoTst (COSE payload time-stamp) header parameter
+
+- id: CB-AdES-5.2.6-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.6"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: adoTst is a signed header parameter that qualifies the COSE Payload
+  spec_text: >-
+    The adoTst header parameter shall be a signed header parameter that
+    qualifies the COSE Payload.
+  plain_english: >-
+    adoTst goes in the protected header, so the signature value covers it. It
+    qualifies the signed data, because it proves that the COSE Payload existed
+    before the signature was produced.
+
+- id: CB-AdES-5.2.6-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.6"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: adoTst label is the integer 265
+  spec_text: >-
+    Its label shall be 265.
+  plain_english: >-
+    Encode the adoTst map key as the integer 265 in the protected header map.
+    A verifier looks for key 265 to find the COSE Payload time-stamps.
+
+- id: CB-AdES-5.2.6-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.6"
+    page: 21
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: adoTst holds time-stamps over the COSE Payload made before signing
+  spec_text: |-
+    The adoTst header parameter shall encapsulate one or more electronic time-stamps, generated before the signature production, whose message imprint computation input shall be the COSE Payload of the CB-AdES signature.
+
+    adoTst = tstContainer
+  plain_english: >-
+    adoTst is a tstContainer with one or more time-stamp tokens over the COSE
+    Payload. Because adoTst is in the protected header, the signer gets the
+    time-stamps before it computes the signature value and cannot add them
+    later.
+  common_mistakes:
+    - Computing the message imprint over the signature value or the
+      Sig_structure, which mixes up adoTst with a signature time-stamp.
+  related_controls:
+    - CB-AdES-5.2.6-04
+    - CB-AdES-5.2.6-05
+    - CB-AdES-5.2.6-06
+
+- id: CB-AdES-5.2.6-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.6"
+    page: 22
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Without sigD and with an attached payload, adoTst covers the payload byte string
+  spec_text: |-
+    The message imprint computation input for the time-stamp token shall be an octet stream built as indicated below:
+
+    1) If the sigD header parameter, as specified in clause 5.2.8 of the present document, is absent then the message imprint computation input shall be:
+
+    - The CBOR byte string of the payload field, if the payload field is present.
+  plain_english: >-
+    When there is no sigD and the payload is attached, the imprint input is
+    the payload field as a CBOR byte string, that is the byte string header
+    followed by its content. The message imprint in each time-stamp token must
+    match the hash of these bytes.
+  common_mistakes:
+    - Hashing only the content bytes of the payload, without the CBOR byte
+      string header.
+  related_controls:
+    - CB-AdES-5.2.6-03
+    - CB-AdES-5.2.6-05
+
+- id: CB-AdES-5.2.6-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.6"
+    page: 22
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Without sigD and with a detached payload, adoTst covers the payload wrapped in a byte string
+  spec_text: |-
+    The message imprint computation input for the time-stamp token shall be an octet stream built as indicated below:
+
+    1) If the sigD header parameter, as specified in clause 5.2.8 of the present document, is absent then the message imprint computation input shall be:
+
+    - The bytes of the detached COSE Payload, encapsulated in a CBOR byte string, if the COSE Payload is detached (the payload field is absent).
+  plain_english: >-
+    When there is no sigD and the payload is detached, wrap the detached
+    content bytes in a CBOR byte string and use that encoding as the imprint
+    input. A verifier needs the detached content to recompute the imprint.
+  common_mistakes:
+    - Hashing the raw detached file without wrapping it in a CBOR byte string
+      first.
+  related_controls:
+    - CB-AdES-5.2.6-03
+    - CB-AdES-5.2.6-04
+
+- id: CB-AdES-5.2.6-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.6"
+    page: 22
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: With sigD ObjectIdByURI or ObjectIdByURIHash, adoTst covers the concatenated referenced data
+  spec_text: |-
+    The message imprint computation input for the time-stamp token shall be an octet stream built as indicated below:
+
+    2) Else, if the sigD header parameter is present, if the value of its mId member is "http://uri.etsi.org/19152/ObjectIdByURI" or "http://uri.etsi.org/19152/ObjectIdByURIHash" then concatenate the bytes resulting from processing the contents of its pars member as specified in clause 5.2.8.2.2 of the present document.
+  plain_english: >-
+    When sigD uses the ObjectIdByURI or the ObjectIdByURIHash mechanism, the
+    imprint input is the concatenation of the bytes that clause 5.2.8.2.2 gets
+    from the references in pars, in their order. For ObjectIdByURIHash the
+    time-stamp thus covers the retrieved data objects, not the digest values
+    in sigD.
+  related_controls:
+    - CB-AdES-5.2.6-03
+
+- id: CB-AdES-5.2.6-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.6"
+    page: 22
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In COSE_Sign, adoTst is at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign signature, put adoTst in the protected header of the
+    COSE_Signature of the signer, not in the protected header of the COSE_Sign
+    body. Each signer then binds its own payload time-stamps.
+
+# 5.2.7.1 The sigPId (signature policy identifier) header parameter, semantics and syntax
+
+- id: CB-AdES-5.2.7.1-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 22
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPId is a signed header parameter that qualifies the signature
+  spec_text: >-
+    The sigPId header parameter shall be a signed header parameter qualifying
+    the signature.
+  plain_english: >-
+    sigPId goes in the protected header, so the signature value covers it. It
+    qualifies the signature as a whole, because it names the signature policy
+    under which the signature was created.
+
+- id: CB-AdES-5.2.7.1-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 22
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPId label is the integer 266
+  spec_text: >-
+    Its label shall be 266.
+  plain_english: >-
+    Encode the sigPId map key as the integer 266 in the protected header map.
+    A verifier looks for key 266 to find the signature policy identifier.
+
+- id: CB-AdES-5.2.7.1-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 22
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPId contains an explicit identifier of a signature policy
+  spec_text: |-
+    The sigPId header parameter shall contain an explicit identifier of a signature policy.
+
+    sigPId = {
+        1 => oId,                    ;id: instance of oId type identifying the signature policy
+        2 => DigAlgVal,              ;digAlgVal: digest algorithm and value of the signature policy
+                                     ;document
+        ? 3 => bool .default false,  ;digPSp: indicates whether the digest has been computed according to
+                                     ;some spec, default value: false
+        ? 4 => [+SigPQual]           ;sigPQuals: signature policy qualifiers
+    }
+
+    DigAlgVal = [ hashAlg: (int / tstr), hashValue: bstr ]
+  plain_english: >-
+    sigPId is a CBOR map with the mandatory id (key 1) and digAlgVal (key 2)
+    members and the optional digPSp (key 3) and sigPQuals (key 4) members. A
+    verifier uses it to find the exact policy document and to check that it is
+    the one the signer used.
+  related_controls:
+    - CB-AdES-5.2.7.1-04
+    - CB-AdES-5.2.7.1-05
+
+- id: CB-AdES-5.2.7.1-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 22
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPId id member identifies one specific version of the signature policy
+  spec_text: >-
+    The id member shall be used for referencing the signature policy
+    explicitly. It shall uniquely identify a specific version of the signature
+    policy.
+  plain_english: >-
+    The id member (key 1) is an oId map whose identifier names one specific
+    version of the signature policy. Give each new version of a policy a new
+    identifier, so that a verifier does not apply the wrong version.
+  related_controls:
+    - CB-AdES-5.2.7.1-03
+
+- id: CB-AdES-5.2.7.1-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: digAlgVal is an array whose first element is a registered digest algorithm identifier
+  spec_text: >-
+    The digAlgVal component shall be a CBOR array. Its first element shall be
+    one of the identifiers for digest algorithms registered in IANA COSE
+    Algorithms registry (https://www.iana.org/assignments/cose/cose.xml#algorithms),
+    https://www.iana.org/assignments/cose/cose.xml#header-algorithm-parameters
+    or one of the identifiers for digest algorithms defined in IETF RFC 9053
+    [4], or any future specification that amends, complements, or supersedes
+    it.
+  plain_english: >-
+    digAlgVal (key 2) is a two-element CBOR array, and its first element is a
+    digest algorithm identifier, for example -16 for SHA-256 from the IANA
+    COSE Algorithms registry. Do not use a signature algorithm identifier
+    here.
+  common_mistakes:
+    - Using a signature algorithm identifier, such as -7 (ES256), as the
+      digest algorithm.
+  related_controls:
+    - CB-AdES-5.2.7.1-03
+    - CB-AdES-5.2.7.1-06
+
+- id: CB-AdES-5.2.7.1-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: digAlgVal second element is the digest of the signature policy document
+  spec_text: >-
+    Its second element shall be the value of the digest computed on the
+    signature policy document using the algorithm identified in the first
+    element of the CBOR array.
+  plain_english: >-
+    The second element of digAlgVal is a byte string with the digest of the
+    signature policy document, computed with the algorithm of the first
+    element. A verifier that has the policy document recomputes this digest to
+    check that it applies the same policy as the signer.
+  related_controls:
+    - CB-AdES-5.2.7.1-05
+
+- id: CB-AdES-5.2.7.1-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: digPSp is a CBOR Boolean
+  spec_text: >-
+    The digPSp member shall be a CBOR Boolean value.
+  plain_english: >-
+    When digPSp (key 3) is present, encode it as the CBOR simple value true or
+    false. Do not encode it as the integer 0 or 1 or as a text string.
+  related_controls:
+    - CB-AdES-5.2.7.1-08
+    - CB-AdES-5.2.7.1-09
+
+- id: CB-AdES-5.2.7.1-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: digPSp true means the policy digest follows a technical specification
+  spec_text: >-
+    When present and set to "true", it shall indicate that the digest of the
+    signature policy document has been computed as specified in a technical
+    specification.
+  plain_english: >-
+    Set digPSp to true only when the policy digest was computed with a method
+    from a technical specification, not directly over the policy document
+    bytes. A verifier then uses that method to recompute the digest.
+  related_controls:
+    - CB-AdES-5.2.7.1-07
+    - CB-AdES-5.2.7.1-10
+
+- id: CB-AdES-5.2.7.1-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Absent digPSp is processed as false
+  spec_text: >-
+    Absence of this member shall be considered as if present and set to
+    "false".
+  plain_english: >-
+    When digPSp is absent, a verifier processes the policy as if digPSp were
+    false, so it computes the digest directly over the policy document. A
+    signer can omit digPSp in this case.
+  related_controls:
+    - CB-AdES-5.2.7.1-07
+
+- id: CB-AdES-5.2.7.1-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: digPSp true requires an spDSpec qualifier
+  spec_text: >-
+    If this member is present and set to "true", then the spDSpec qualifier
+    shall be present and shall identify the aforementioned technical
+    specification.
+  plain_english: >-
+    When digPSp is true, sigPQuals must contain an spDSpec qualifier (key 3)
+    that identifies the technical specification used to compute the digest. A
+    sigPId with digPSp true and no spDSpec does not conform.
+  related_controls:
+    - CB-AdES-5.2.7.1-08
+    - CB-AdES-5.2.7.2-05
+    - CB-AdES-5.2.7.2-13
+
+- id: CB-AdES-5.2.7.1-11
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: sigPQuals is a non-empty array of signature policy qualifiers
+  spec_text: >-
+    The sigPQuals member shall be a non-empty array of qualifiers of the
+    signature policy.
+  plain_english: >-
+    When sigPQuals (key 4) is present, it is a CBOR array with at least one
+    SigPQual qualifier as clause 5.2.7.2 defines. Omit the member when there
+    are no qualifiers.
+  related_controls:
+    - CB-AdES-5.2.7.2-01
+
+- id: CB-AdES-5.2.7.1-12
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.1"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: In COSE_Sign, sigPId is at the signer layer
+  spec_text: >-
+    In CB-AdES signatures supported by a COSE_Sign structure, this header
+    parameter shall be placed at the signer layer.
+  plain_english: >-
+    In a COSE_Sign signature, put sigPId in the protected header of the
+    COSE_Signature of the signer, not in the protected header of the COSE_Sign
+    body. Each signer then names the policy it signed under.
+
+# 5.2.7.2 Signature policy qualifiers
+
+- id: CB-AdES-5.2.7.2-01
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Each signature policy qualifier is a tagged data item
+  spec_text: |-
+    Each qualifier shall be a CBOR tagged data item.
+
+    SigPQual = {
+        ? 1 => #6.32(tstr) //                       ;spURI: URL where a copy of the signature policy document
+                                                    ;can be obtained
+            ? 2 => SpUserNotice//           ;spUserNotice: Info displayed when signature is validated
+            ? 3 => SpDesc //                ;spDSpec: identifier of the technical specification that defines
+                                            ;the syntax used for producing the signature policy document
+            *label => value             ;otherQuals: extension point for qualifiers not specified in
+                                            ;the present document. Reminder: label is defined in clause 5.2.5
+                                        ; either as an uint or a tstr, and value is defined as any.
+    }
+  plain_english: >-
+    In the CDDL each qualifier is a SigPQual map, and its key (1 for spURI, 2
+    for spUserNotice, 3 for spDSpec, or another label for an extension) is
+    what the clause calls its tag. Only the spURI value itself carries a CBOR
+    tag (tag 32 for a URI).
+  related_controls:
+    - CB-AdES-5.2.7.2-02
+    - CB-AdES-5.2.7.2-04
+    - CB-AdES-5.2.7.2-05
+
+- id: CB-AdES-5.2.7.2-02
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: spURI qualifier tag is 1
+  spec_text: >-
+    The present document defines the following qualifiers and tags: A URL
+    where a copy of the signature policy document can be obtained (spURI
+    choice). Its tag shall be 1.
+  plain_english: >-
+    Put the spURI qualifier under key 1 of the SigPQual map. Key 1 always
+    holds a URL to a copy of the signature policy document.
+  related_controls:
+    - CB-AdES-5.2.7.2-06
+
+- id: CB-AdES-5.2.7.2-03
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 23
+  requirement_level: should
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: Validators should display the spUserNotice
+  spec_text: >-
+    A user notice that should be displayed when the signature is validated
+    (spUserNotice choice).
+  plain_english: >-
+    When a signature has an spUserNotice qualifier, the validation application
+    should show the notice to the person who validates the signature. A
+    validator that ignores the notice does not follow this recommendation.
+  related_controls:
+    - CB-AdES-5.2.7.2-04
+    - CB-AdES-5.2.7.2-07
+
+- id: CB-AdES-5.2.7.2-04
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: spUserNotice qualifier tag is 2
+  spec_text: >-
+    A user notice that should be displayed when the signature is validated
+    (spUserNotice choice). Its tag shall be 2.
+  plain_english: >-
+    Put the spUserNotice qualifier under key 2 of the SigPQual map. Key 2
+    always holds an SpUserNotice map.
+  related_controls:
+    - CB-AdES-5.2.7.2-07
+
+- id: CB-AdES-5.2.7.2-05
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 23
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: spDSpec qualifier tag is 3
+  spec_text: >-
+    An identifier of the technical specification that defines the syntax used
+    for producing the signature policy document (spDSpec choice). Its tag
+    shall be 3.
+  plain_english: >-
+    Put the spDSpec qualifier under key 3 of the SigPQual map. Key 3 always
+    holds the identifier of the specification that defines the policy document
+    syntax.
+  related_controls:
+    - CB-AdES-5.2.7.2-13
+
+- id: CB-AdES-5.2.7.2-06
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: spURI contains a URL to a copy of the signature policy document
+  spec_text: >-
+    The spURI qualifier shall contain a URL value where a copy of the
+    signature policy document can be obtained.
+  plain_english: >-
+    The spURI value is a text string URL with CBOR tag 32, as the CDDL shows,
+    from which a signing or validating application can get the policy
+    document. Use a URL that stays available for as long as signatures must be
+    validated.
+  common_mistakes:
+    - Encoding the URL as a plain text string without CBOR tag 32.
+  related_controls:
+    - CB-AdES-5.2.7.2-02
+
+- id: CB-AdES-5.2.7.2-07
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: spUserNotice contains information to display at validation
+  spec_text: >-
+    The spUserNotice qualifier shall contain information that is intended for
+    being displayed whenever the signature is validated.
+  plain_english: >-
+    spUserNotice carries a notice for the person who validates the signature,
+    as explicit text, as a reference to numbered notices of an organisation,
+    or both. Put only information intended for display in it.
+  related_controls:
+    - CB-AdES-5.2.7.2-03
+    - CB-AdES-5.2.7.2-10
+    - CB-AdES-5.2.7.2-11
+    - CB-AdES-5.2.7.2-12
+
+- id: CB-AdES-5.2.7.2-08
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: noticeRef org member names the organisation
+  spec_text: >-
+    The org member shall indicate the name of the organization.
+  plain_english: >-
+    In noticeRef, the org member (key 1) is a text string with the name of the
+    organisation that publishes the notices. A validation application uses it
+    with noticeNumbers to find the notice texts.
+  related_controls:
+    - CB-AdES-5.2.7.2-12
+
+- id: CB-AdES-5.2.7.2-09
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: noticeNumbers is an array of unsigned integers
+  spec_text: >-
+    The noticeNumbers shall be a CBOR array with unsigned integers.
+  plain_english: >-
+    noticeNumbers (key 2 of noticeRef) is a non-empty CBOR array of unsigned
+    integers. Do not use negative integers or text strings as notice numbers.
+  related_controls:
+    - CB-AdES-5.2.7.2-12
+
+- id: CB-AdES-5.2.7.2-10
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: spUserNotice has noticeRef, explText or both
+  spec_text: |-
+    SpUserNotice = {
+        ? 1 => NoticeRef,          ; noticeRef: User notice and references
+        ? 2 => tstr                ;explText: notice text to be displayed
+    }
+
+    At least one of the two members of spUserNotice qualifier shall be present.
+  plain_english: >-
+    An SpUserNotice map contains noticeRef (key 1), explText (key 2), or both.
+    An empty SpUserNotice map does not conform.
+  related_controls:
+    - CB-AdES-5.2.7.2-07
+    - CB-AdES-5.2.7.2-11
+    - CB-AdES-5.2.7.2-12
+
+- id: CB-AdES-5.2.7.2-11
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: explText contains the notice text to display
+  spec_text: >-
+    The explText member shall contain the text of the notice to be displayed.
+  plain_english: >-
+    explText (key 2) is a text string with the notice text that the validation
+    application displays. Put the full notice text in it, not a reference to
+    the text.
+  related_controls:
+    - CB-AdES-5.2.7.2-10
+
+- id: CB-AdES-5.2.7.2-12
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: noticeRef names an organisation and numbers its textual statements
+  spec_text: |-
+    NoticeRef = {
+        1 => tstr, ;org: the name of the organization
+        2 => [+uint]   ;noticeNumbers: the notice numbers identifying textual statements
+    }
+
+    The noticeRef member shall name an organization and shall identify by numbers (noticeNumbers member) a group of textual statements prepared by that organization, so that the application could get the explicit notices from a notices file.
+  plain_english: >-
+    noticeRef (key 1) is a map with the organisation name and the numbers of
+    its textual statements, so that an application can get the notice texts
+    from a notices file of that organisation. Both org and noticeNumbers are
+    mandatory in the NoticeRef map.
+  related_controls:
+    - CB-AdES-5.2.7.2-08
+    - CB-AdES-5.2.7.2-09
+    - CB-AdES-5.2.7.2-10
+
+- id: CB-AdES-5.2.7.2-13
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: spDSpec identifies the specification of the signature policy document syntax
+  spec_text: |-
+    SpDSpec = obId
+
+    The spDSpec member shall identify the technical specification that defines the syntax used for producing the signature policy document.
+  plain_english: >-
+    spDSpec (key 3) holds an identifier of the technical specification that
+    defines the syntax of the signature policy document. It is mandatory when
+    digPSp is true in sigPId; the CDDL names its type obId (and SpDesc in
+    SigPQual), which most likely means the oId type of clause 5.4.1.
+  related_controls:
+    - CB-AdES-5.2.7.2-05
+
+- id: CB-AdES-5.2.7.2-14
+  module: cb-ades
+  spec_source:
+    document: ETSI TS 119 152-1
+    version: v1.1.1
+    clause: "5.2.7.2"
+    page: 24
+  requirement_level: shall
+  applies_to: [all]
+  profile: [cb-ades]
+  role: [signer, verifier]
+  evidence_type: [cb-ades-signature]
+  short_title: otherQuals is a non-empty array of qualifiers
+  spec_text: >-
+    The otherQuals member shall be a non-empty CBOR array. Each element in the
+    array shall be a qualifier.
+  plain_english: >-
+    otherQuals is the extension point for qualifiers that the present document
+    does not define, and when present it is a non-empty CBOR array of
+    qualifiers. Table 6 gives it key 4, but the SigPQual CDDL shows extensions
+    as extra labels, so agree on the encoding with the other party before you
+    use it.
+  related_controls:
+    - CB-AdES-5.2.7.2-01

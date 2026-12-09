@@ -74,3 +74,13 @@
   spec_sources:
     - ETSI TS 119 612
     - ETSI TS 119 615
+
+- id: cb-ades
+  name: CB-AdES Signatures
+  status: shipped
+  short_description: >-
+    Conformance for CB-AdES, the CBOR Advanced Electronic Signatures based on
+    COSE, covering the signed and unsigned header parameters and the baseline
+    levels B-B, B-T, B-LT and B-LTA.
+  spec_sources:
+    - ETSI TS 119 152-1 (v1.1.1)
