@@ -39,6 +39,8 @@ NEXT_PUBLIC_CB_ADES_URL=http://localhost:8000 pnpm --filter @iwc/web dev
 
 In production the portal's nginx forwards `/api/cb-ades/` to the service (`deploy/nginx/default.conf.template`). Deployment: `deploy/cb-ades/k8s.yaml` and the `cb-ades` job of `.github/workflows/release.yml`. `CB_ADES_ALLOW_FETCHING=1` fetches missing certificates, CRLs and OCSP responses from the URLs in the signature; use it only with the egress rule of the manifest in force.
 
+The tools for the ETSI CB-AdES Plugtests 2026 are in `plugtests/` (see its README).
+
 ## Interpretation choices
 
 | Point | Choice |

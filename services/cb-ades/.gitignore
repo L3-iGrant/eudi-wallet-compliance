@@ -3,3 +3,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 dist/
+
+# Plugtests: keys, downloads and outputs stay local
+plugtests/data/
+plugtests/portal/
+plugtests/out/
+plugtests/secrets*
