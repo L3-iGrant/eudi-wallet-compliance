@@ -35,7 +35,7 @@ server {
         rewrite ^/api/cb-ades/(.*)$ /$1 break;
         proxy_pass http://$cb_ades_upstream;
         proxy_set_header Host $host;
-        client_max_body_size 12m;
+        client_max_body_size 24m;
         proxy_read_timeout 120s;
     }
 

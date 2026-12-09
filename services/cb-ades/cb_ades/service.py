@@ -30,6 +30,9 @@ from cb_ades.indication import assess
 
 MAX_SIGNATURE_BYTES = 8 * 1024 * 1024
 MAX_TRUST_ANCHORS = 20
+MAX_CERTIFICATES = 50
+MAX_DOCUMENTS = 10
+MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
 TOOL = f"iGrant.io cb-ades {version('cb-ades')}"
 
 app = FastAPI(title="CB-AdES validation", version=version("cb-ades"))
@@ -42,13 +45,28 @@ if origins := os.environ.get("CB_ADES_CORS_ORIGINS"):
     )
 
 
+class Document(BaseModel):
+    name: str = Field(description="The file name or URI of the data object")
+    content: str = Field(description="The data object, base64")
+
+
 class VerifyRequest(BaseModel):
     signature: str = Field(description="The signature, base64 or hex")
     trust_anchors: list[str] = Field(
-        default_factory=list, description="PEM certificates of the trust anchors"
+        default_factory=list,
+        description="PEM certificates of the trust anchors",
     )
     detached_payload: str | None = Field(
         default=None, description="The detached payload, base64"
+    )
+    documents: list[Document] = Field(
+        default_factory=list,
+        description="The signed data objects: those a sigD references, "
+        "matched by URI or file name, or the detached payload",
+    )
+    certificates: list[str] = Field(
+        default_factory=list,
+        description="PEM certificates for the paths, such as intermediate CAs",
     )
 
 
@@ -93,10 +111,27 @@ def verify(request: VerifyRequest) -> VerifyResponse:
         if request.detached_payload
         else None
     )
+    if len(request.documents) > MAX_DOCUMENTS:
+        raise HTTPException(422, f"At most {MAX_DOCUMENTS} documents")
+    documents = {
+        d.name: _bytes(d.content, "a document") for d in request.documents
+    }
+    if sum(map(len, documents.values())) > MAX_DOCUMENT_BYTES:
+        raise HTTPException(413, "The documents are larger than 8 MB")
+    if len(request.certificates) > MAX_CERTIFICATES:
+        raise HTTPException(422, f"At most {MAX_CERTIFICATES} certificates")
+    others = []
+    for text in request.certificates:
+        try:
+            others += x509.load_pem_x509_certificates(text.encode())
+        except ValueError as error:
+            raise HTTPException(422, f"A certificate is not PEM: {error}")
     result = assess(
         data,
         roots,
         detached_payload=payload,
+        documents=documents,
+        certificates=others,
         allow_fetching=os.environ.get("CB_ADES_ALLOW_FETCHING") == "1",
     )
     return VerifyResponse(
@@ -119,6 +154,8 @@ def _bytes(text: str, what: str) -> bytes:
         return bytes.fromhex(compact.removeprefix("0x"))
     try:
         padded = compact + "=" * (-len(compact) % 4)
-        return base64.b64decode(padded.replace("-", "+").replace("_", "/"), validate=True)
+        return base64.b64decode(
+            padded.replace("-", "+").replace("_", "/"), validate=True
+        )
     except (binascii.Error, ValueError):
         raise HTTPException(422, f"{what} is neither hex nor base64")

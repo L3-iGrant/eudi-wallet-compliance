@@ -101,8 +101,24 @@ describe('runAssessmentAction', () => {
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/cb-ades/verify');
-    expect(JSON.parse(init.body)).toEqual({ signature: '0oRD', trust_anchors: ['PEM'] });
+    expect(JSON.parse(init.body)).toEqual({ signature: '0oRD', trust_anchors: ['PEM'], certificates: [], documents: [] });
     expect(runAssessmentMock.mock.calls[0][1].cbAdesValidation).toEqual(validation);
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the other certificates and the signed documents of a CB-AdES signature', async () => {
+    const validation = { indication: 'VALID', subindications: [], notes: [], level: 'B-B', signers: 1, controls: [], tool: 'cb-ades' };
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(validation), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    runAssessmentMock.mockResolvedValueOnce(makeResult('r-5'));
+    const { runAssessmentAction } = await import('../run-assessment');
+    const scope: AssessmentScope = { ...SCOPE, module: 'cb-ades', profile: ['cb-ades'], role: ['signer'] };
+    const documents = [{ name: 'sigD1.pdf', content: 'JVBERi0=' }];
+
+    await runAssessmentAction(scope, { eaaPayload: '0oRD', cbAdesCertificates: 'INTERMEDIATE PEM', cbAdesDocuments: documents });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body)).toEqual({ signature: '0oRD', trust_anchors: [], certificates: ['INTERMEDIATE PEM'], documents });
     vi.unstubAllGlobals();
   });
 
