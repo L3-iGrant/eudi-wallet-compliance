@@ -25,6 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Shipped modules keep the `modules.yaml` order on the home page and on `/modules`, so EAA Conformance comes first.
 - Privacy, FAQ, evidence types, and report docs describe the CB-AdES validation service.
 
+### Fixed
+
+- A URL without the final slash (for example `/self-assessment?module=cb-ades`) redirects to the same host, not to `http://<host>:8080/`.
+
 ## [1.1.0] (2026-05-05)
 
 ### Added
