@@ -118,9 +118,11 @@ export default async function Hub() {
       (controlCountByModule.get(c.module) ?? 0) + 1,
     );
   }
-  // Shipped first, then alphabetical by name within each status group.
+  // Shipped first, in modules.yaml order (EAA Conformance first), then
+  // the other modules alphabetically by name.
   const ordered = [...modules].sort((a, b) => {
-    if (a.status === b.status) return a.name.localeCompare(b.name);
+    if (a.status === b.status)
+      return a.status === 'shipped' ? 0 : a.name.localeCompare(b.name);
     if (a.status === 'shipped') return -1;
     if (b.status === 'shipped') return 1;
     return 0;
