@@ -655,6 +655,15 @@ def attribute_certificate(
                     ],
                 }
             ],
+            # noRevAvail (RFC 5755, 4.3.6): no revocation information is
+            # published for this attribute certificate.
+            "extensions": [
+                {
+                    "extn_id": "2.5.29.56",
+                    "critical": False,
+                    "extn_value": core.Null().dump(),
+                }
+            ],
         }
     )
     data = info.dump()
