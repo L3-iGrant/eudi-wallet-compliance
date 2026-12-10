@@ -38,6 +38,22 @@ def test_a_token_is_parsed_with_its_time_and_imprint(tsa):
     assert token.certificates[0].subject.rfc4514_string() == "CN=Test TSA"
 
 
+def test_the_test_tsa_names_its_certificate_with_sha256(tsa):
+    """ESSCertIDv2 (RFC 5816), not the SHA-1 ESSCertID: validators that
+    follow TS 119 312 do not accept SHA-1."""
+    from asn1crypto import cms
+
+    signed_data = cms.ContentInfo.load(tsa(b"data"))["content"]
+    attributes = {
+        a["type"].native: a["values"][0]
+        for a in signed_data["signer_infos"][0]["signed_attrs"]
+    }
+
+    assert "signing_certificate" not in attributes
+    cert_id = attributes["signing_certificate_v2"]["certs"][0]
+    assert cert_id["hash_algorithm"]["algorithm"].native == "sha256"
+
+
 def test_something_else_is_not_a_token():
     with pytest.raises(TimestampError, match="Not an RFC 3161"):
         Rfc3161Token.parse(b"not a token")
