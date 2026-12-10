@@ -11,18 +11,25 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Iterator
 
 import pytest
+from asn1crypto import cms, core, tsp
 from asn1crypto import keys as asn1_keys
-from asn1crypto import tsp
 from asn1crypto import x509 as asn1_x509
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from cryptography.hazmat.primitives.asymmetric.padding import PKCS1v15
 from cryptography.hazmat.primitives.serialization import (
     Encoding,
     NoEncryption,
     PrivateFormat,
+    load_der_private_key,
 )
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+from pyhanko.sign.general import (
+    as_signing_certificate_v2,
+    get_pyca_cryptography_hash,
+    simple_cms_attribute,
+)
 from pyhanko.sign.timestamps.common_utils import handle_tsp_response
 from pyhanko.sign.timestamps.dummy_client import DummyTimeStamper
 
@@ -74,10 +81,39 @@ def make_identity(
     return Identity(key, builder.sign(issuer_key, hashes.SHA256()))
 
 
+class Sha256TimeStamper(DummyTimeStamper):
+    """pyhanko's test TSA, naming its certificate with ESSCertIDv2 and
+    SHA-256 (RFC 5816) instead of the SHA-1 ESSCertID."""
+
+    def _sign_tst_info(self, tst_info_data, md_algorithm, dt):
+        digest = hashes.Hash(get_pyca_cryptography_hash(md_algorithm))
+        digest.update(tst_info_data)
+        signed_attrs = cms.CMSAttributes(
+            [
+                simple_cms_attribute("content_type", "tst_info"),
+                simple_cms_attribute(
+                    "signing_time", cms.Time({"utc_time": core.UTCTime(dt)})
+                ),
+                simple_cms_attribute(
+                    "signing_certificate_v2",
+                    as_signing_certificate_v2(self.tsa_cert, "sha256"),
+                ),
+                simple_cms_attribute("message_digest", digest.finalize()),
+            ]
+        )
+        key = load_der_private_key(self.tsa_key.dump(), password=None)
+        signature = key.sign(
+            signed_attrs.dump(),
+            PKCS1v15(),
+            get_pyca_cryptography_hash(md_algorithm.upper()),
+        )
+        return signature, signed_attrs
+
+
 def make_stamper(
     identity: Identity, fixed_time: datetime | None = None
 ) -> DummyTimeStamper:
-    return DummyTimeStamper(
+    return Sha256TimeStamper(
         asn1_x509.Certificate.load(
             identity.certificate.public_bytes(Encoding.DER)
         ),
