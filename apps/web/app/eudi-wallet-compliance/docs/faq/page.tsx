@@ -35,8 +35,9 @@ export default function FAQ() {
         status-list resolver fetches the URL declared by the credential when
         you provide one; that fetch goes directly from your browser to the
         URL you supplied, with no proxy, no logging, and no relay. A CB-AdES
-        signature goes to the iGrant.io CB-AdES validation service, which
-        validates it and keeps no copy.
+        signature, with the certificates and documents you add, goes to the
+        iGrant.io CB-AdES validation service, which validates it and keeps
+        no copy.
       </p>
 
       <h2>How accurate is "pass"?</h2>
@@ -131,7 +132,8 @@ export default function FAQ() {
         Reports stay in your browser, so no personal data leaves your
         device when you run an EAA assessment. A CB-AdES assessment sends
         the signature, whose signing certificate can name a natural person,
-        to the validation service, which keeps no copy. The email captured at the
+        and any documents you add, which can hold personal data, to the
+        validation service, which keeps no copy. The email captured at the
         download gate is stored in <code>localStorage</code> alongside the
         report id, with a 365-day TTL; you can clear your browser's site
         data at any point to remove it. We do not send the email to a
