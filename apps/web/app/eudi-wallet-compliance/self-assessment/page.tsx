@@ -83,7 +83,7 @@ export default function ScopePicker() {
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
         Pick what you want to assess.{' '}
         {moduleId === 'cb-ades'
-          ? 'The free tool sends CB-AdES signatures to the iGrant.io validation service, which keeps no copy; reports are kept for 30 days.'
+          ? 'The free tool sends CB-AdES signatures, and the documents you add, to the iGrant.io validation service, which keeps no copy; reports are kept for 30 days.'
           : 'The free tool runs locally; reports are kept for 30 days.'}
       </p>
 

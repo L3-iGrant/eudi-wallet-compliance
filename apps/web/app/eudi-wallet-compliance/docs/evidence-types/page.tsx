@@ -179,8 +179,10 @@ MIIBkDCCATagAwIBAgI...
         Self-Assessment sends it to the iGrant.io CB-AdES validation
         service, which checks the structure, the signature value, the
         time-stamps, and the certificate chain, and returns one verdict per
-        auto-tested control. A detached payload (sigD) is not resolved, so
-        such a signature gets the sub-indication SIGNED_DATA_NOT_FOUND.
+        auto-tested control. For a detached signature, or one whose sigD
+        references separate files, add the signed documents (see below);
+        without them the result is INDETERMINATE with the sub-indication
+        SIGNED_DATA_NOT_FOUND.
       </p>
 
       <h2>Trust anchor (optional, CB-AdES)</h2>
@@ -192,11 +194,29 @@ MIIBkDCCATagAwIBAgI...
         certificates inside the signature are never used as the anchor.
       </p>
 
+      <h2>Other certificates (optional, CB-AdES)</h2>
+      <p>
+        PEM-encoded certificates that the signature does not carry, such as
+        the intermediate CA between the signing certificate and the trust
+        anchor. The service uses them to build the chain; they are not
+        trusted by themselves. If an intermediate is missing, the result is
+        INDETERMINATE with the sub-indication NO_CERTIFICATE_CHAIN_FOUND.
+      </p>
+
+      <h2>Signed documents (optional, CB-AdES)</h2>
+      <p>
+        For a detached signature, the signed document; for a signature with
+        sigD, the files it references. The service matches each reference
+        by its URI or by its file name, so keep the names the signature
+        uses. Up to 10 files, at most 8 MB each.
+      </p>
+
       <h2>What is NOT collected</h2>
       <p>
         Nothing about your evidence leaves your browser unless you explicitly
         request the runtime resolver (status list URL fetch) or run a CB-AdES
-        assessment, which sends the signature to the validation service. The engine, the
+        assessment, which sends the signature, and the certificates and
+        documents you add, to the validation service. The engine, the
         catalogue, and the report all run client-side. The downloaded PDF
         and JSON files are produced in your browser via{' '}
         <code>URL.createObjectURL</code>; no upload step.

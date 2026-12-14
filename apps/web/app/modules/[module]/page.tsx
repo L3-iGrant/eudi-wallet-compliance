@@ -107,19 +107,26 @@ const SHIPPED_COPY: Record<string, ShippedCopy> = {
         'that each level requires or forbids.',
       'The signature value, the time-stamp imprints, and the certificate ' +
         'chain up to the trust anchor you supply, with the result as an ' +
-        'ETSI EN 319 102-1 indication.',
+        'ETSI EN 319 102-1 indication. B-LT and B-LTA signatures are ' +
+        'validated as EN 319 102-1 does for long-term signatures: at the ' +
+        'time of their time-stamps, with the validation data they carry.',
+      'Detached signatures and signatures with sigD, when you add the ' +
+        'signed documents.',
     ],
     beyond_etsi: [
       'Plain-English explanations for every control, including our ' +
         'interpretation choices where the specification is open.',
       'An open-source Python library and validation service you can run in your own CI.',
       'A public catalogue page per control with a stable URL.',
+      'Took part in the ETSI CB-AdES Plugtests™ 2026 (26 October to 15 ' +
+        'December 2026), as signer, verifier and augmenter.',
     ],
     run_assessment:
       'Upload a CB-AdES signature (.cbor), pick the role you are checking ' +
       'against, get a control-by-control conformance report. No login. ' +
-      'The signature goes to the iGrant.io validation service, which keeps ' +
-      'no copy.',
+      'Add the signed documents of a detached signature, and any ' +
+      'intermediate certificates the signature does not carry. Everything ' +
+      'goes to the iGrant.io validation service, which keeps no copy.',
   },
 };
 

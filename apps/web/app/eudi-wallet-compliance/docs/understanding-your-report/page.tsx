@@ -118,7 +118,10 @@ export default function UnderstandingYourReport() {
         the baseline level the signature reaches (B-B, B-T, B-LT, or
         B-LTA), and the reason. INDETERMINATE usually means that the
         validation needs something the signature does not carry, for
-        example a trust anchor or revocation data. The per-control verdicts
+        example a trust anchor, an intermediate certificate, a signed
+        document, or revocation data. B-LT and B-LTA signatures are checked
+        at the time of their signature time-stamp, so a certificate that
+        has expired since can still give VALID. The per-control verdicts
         below it come from the same validation.
       </p>
 
