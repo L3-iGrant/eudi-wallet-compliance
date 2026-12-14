@@ -113,10 +113,10 @@ class Verifier:
 
     def resolve(self, uri: str) -> bytes:
         name = uri.rsplit("/", 1)[-1]
-        path = DATA / f"public-{name}"
-        if not path.exists():
-            raise ValueError(f"Cannot obtain the data object {uri}")
-        return path.read_bytes()
+        for path in (DATA / f"public-{name}", DATA / "Data" / name):
+            if path.is_file():
+                return path.read_bytes()
+        raise ValueError(f"Cannot obtain the data object {uri}")
 
     def verdict(self, data: bytes) -> Verdict:
         try:
