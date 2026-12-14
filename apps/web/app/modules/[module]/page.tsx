@@ -118,9 +118,8 @@ const SHIPPED_COPY: Record<string, ShippedCopy> = {
         'interpretation choices where the specification is open.',
       'An open-source Python library and validation service you can run in your own CI.',
       'A public catalogue page per control with a stable URL.',
-      'Interoperability-tested at the ETSI CB-AdES Plugtests 2026 ' +
-        '(26 October to 15 December 2026), as signer, verifier and ' +
-        'augmenter.',
+      'Took part in the ETSI CB-AdES Plugtests™ 2026 (26 October to 15 ' +
+        'December 2026), as signer, verifier and augmenter.',
     ],
     run_assessment:
       'Upload a CB-AdES signature (.cbor), pick the role you are checking ' +
