@@ -6,6 +6,6 @@ dist/
 
 # Plugtests: keys, downloads and outputs stay local
 plugtests/data/
-plugtests/portal/
+plugtests/portal*/
 plugtests/out/
 plugtests/secrets*
